@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pit Wall · OpenF1 Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14161a;--panel:#1d2026;--line:#2c313a;--text:#e8eaed;--mute:#8d95a3;--red:#e8333a;--soft:#ff3b3b;--med:#f5c542;--hard:#f1f1f1;--inter:#3fb950;--wet:#3b82f6}
+@media (prefers-color-scheme:light){:root{--bg:#f2f3f5;--panel:#fff;--line:#d9dce1;--text:#16181c;--mute:#5d6572;--hard:#9aa0aa}}
+*{box-sizing:border-box;scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{display:none}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.4 Barlow,system-ui,sans-serif;padding:0 12px 10px;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+h1,h2,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;letter-spacing:.01em}
+header{flex:none;padding:8px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-bottom:3px solid var(--red)}
+h1{font-size:32px;margin:0;line-height:1}
+.pick{display:flex;gap:8px;flex-wrap:wrap}
+select{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:5px 8px;border-radius:4px;font:inherit;min-width:120px}
+select:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.banner{flex:none;margin-top:8px;display:flex;gap:12px;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:6px 12px}
+.banner:empty{display:none}
+.bn{display:flex;gap:12px;align-items:center;min-width:0}.bn h2{margin:0 0 1px;font-size:20px}
+.sub{color:var(--mute);font-size:13px}
+.circ{height:58px;max-width:30%;object-fit:contain;background:#fff;border-radius:3px;padding:4px}
+.tabrow{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}
+#tabs{display:flex;gap:4px;flex-wrap:wrap}
+#tabs button{background:none;border:1px solid var(--line);color:var(--text);padding:5px 16px;border-radius:4px;font:inherit;font-weight:500;cursor:pointer}
+#tabs button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
+.status{color:var(--mute);font-size:14px;text-align:right}
+.status.err{color:var(--soft)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px}
+main>section[data-w="4"]{grid-column:span 4}main>section[data-w="5"]{grid-column:span 5}main>section[data-w="6"]{grid-column:span 6}main>section[data-w="7"]{grid-column:span 7}main>section[data-w="12"]{grid-column:1/-1}
+section{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 12px}
+section[hidden]{display:none!important}
+section>*{flex:none}
+h2{font-size:21px;margin:0 0 6px}
+.scroll,#stints,.feed,.trk{flex:1 1 auto;min-height:0}
+.scroll{overflow:auto}.scroll.fill{overflow:hidden}
+#chart{width:100%;height:100%}
+table{width:100%;border-collapse:collapse}
+td,th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--mute);font-weight:500;font-size:13px;position:sticky;top:0;background:var(--panel);z-index:1}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.pos{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:21px;width:36px}
+.team{display:inline-block;width:4px;height:18px;margin-right:8px;vertical-align:-3px;border-radius:1px}
+td small{color:var(--mute)}
+.hs{width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;background:var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.chip{border:1px solid var(--line);background:none;color:var(--text);padding:2px 9px;border-radius:3px;cursor:pointer;font:inherit;font-size:14px}
+.chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#000;font-weight:500}
+svg text{fill:var(--mute);font-size:12px}
+#stints{overflow:auto}
+.stint{display:flex;align-items:center;gap:8px;margin:4px 0}
+.stint b{width:48px;font-weight:500;flex:none}
+.bar{display:flex;flex:1;height:14px;border-radius:2px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%;border-right:2px solid var(--panel)}
+.legend{display:flex;gap:12px;margin-top:6px;color:var(--mute);font-size:13px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;background:var(--k)}
+.wx{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
+.wx div{border-left:3px solid var(--line);padding-left:8px}
+.wx .num{font-size:22px;line-height:1.1}
+.wx small{color:var(--mute);display:block;font-size:13px}
+#wxc{flex:1 1 0;min-height:70px;width:100%;margin-top:8px}
+.feed{overflow:auto;font-size:15px}
+.feed p{margin:0;padding:5px 0;border-bottom:1px solid var(--line)}
+.feed time{color:var(--mute);margin-right:8px;font-variant-numeric:tabular-nums}
+.feed b{margin-right:6px}
+audio{width:100%;height:32px;margin-top:3px}
+.flag{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px;background:var(--mute)}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.ctl label{display:flex;gap:6px;align-items:center}
+.ctl button{background:var(--red);color:#fff;border:0;border-radius:4px;padding:5px 12px;font:inherit;font-weight:500;cursor:pointer}
+.ctl button.ghost{background:none;border:1px solid var(--line);color:var(--text)}
+.ctl button:disabled{opacity:.5;cursor:default}
+.ctl input[type=range]{flex:1;min-width:160px;accent-color:var(--red)}
+#tevt{max-height:64px;overflow:auto}
+.trk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px}
+.trk>*{min-height:0}
+.trk .scroll{height:100%}
+#tmap{width:100%;height:100%;background:var(--bg);border-radius:4px}
+#tmap text{fill:var(--text);font-size:13px;font-weight:500;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+#tmap g.sel circle{r:10px;stroke:#fff;stroke-width:3px}
+#tmap.hasSel g[data-n]:not(.sel){opacity:.5}
+.selrow td{background:rgba(232,51,58,.2)}
+.brk{color:var(--soft);font-weight:500}.drs{color:var(--inter);font-weight:500}
+.bar2{display:inline-block;width:52px;height:9px;background:var(--line);border-radius:2px;vertical-align:middle}
+.bar2 i{display:block;height:100%;background:var(--inter);border-radius:2px}
+.pb{color:#a855f7;font-weight:500}
+main>section{position:relative}
+section>h2{padding-right:130px}
+.exp{position:absolute;top:8px;right:12px;display:flex;gap:6px}
+.exp button,.exp1{background:none;border:1px solid var(--line);color:var(--mute);border-radius:4px;padding:2px 10px;font:inherit;font-size:13px;cursor:pointer}
+.exp button:hover,.exp1:hover{color:var(--text);border-color:var(--mute)}
+.rightbox{display:flex;gap:12px;align-items:center;min-width:0}
+.win{color:var(--inter);font-weight:500}
+.rep ul{margin:0;padding-left:18px}.rep li{margin:7px 0}.rep b{font-weight:600}
+.ctl input[type=number]{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:5px 8px;border-radius:4px;font:inherit}
+.ffbox{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px}
+.ffbox input{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:5px 8px;border-radius:4px;font:inherit;width:190px}
+.ffbox input[type=checkbox]{width:auto;accent-color:var(--red)}
+#ffdot{width:10px;height:10px;border-radius:50%;background:var(--mute);flex:none}
+#ffdot.on{background:var(--inter)}#ffdot.off{background:var(--soft)}
+.tmwrap{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px}
+.tmwrap>*{min-height:0}
+#tmchart{width:100%;height:100%}
+#ctxtemp,#ctxrain{flex:1 1 0;min-height:60px;width:100%;margin-bottom:4px}
+.src{color:var(--mute);font-size:12px;margin-top:6px}
+.prof{display:flex;gap:12px;margin-bottom:8px}
+.prof img{width:110px;height:140px;object-fit:cover;border-radius:4px;background:var(--line);flex:none}
+.prof p{margin:6px 0 0;font-size:14px}
+.prof a{color:var(--wet)}
+#themetoggle{white-space:nowrap}
+.ai-output{flex:0 1 220px;min-height:120px;max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:4px;font:16px/1.55 Barlow,system-ui,sans-serif}
+.racefacts{flex:none;margin-top:8px}.racefacts h3{margin:0;color:var(--mute);font-size:13px;font-weight:500}.racefacts .rep{max-height:150px;overflow:auto;margin-top:6px}
+.chatlog{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:4px}
+.telemetry-debrief{max-height:220px;overflow:auto;margin:0 0 10px}.telemetry-debrief h3{margin:0 0 4px;color:var(--mute);font-size:13px;font-weight:500}.telemetry-debrief pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;font:14px/1.5 Barlow,system-ui,sans-serif}
+body[data-theme="light"]{--bg:#f2f3f5;--panel:#fff;--line:#d9dce1;--text:#16181c;--mute:#5d6572;--hard:#9aa0aa}
+body[data-theme="dark"]{--bg:#14161a;--panel:#1d2026;--line:#2c313a;--text:#e8eaed;--mute:#8d95a3;--hard:#f1f1f1}
+@media(max-width:900px){.tmwrap{display:block}}
+.tlogo{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:22px;padding:0 5px;margin-right:8px;border-radius:4px;font:700 12px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.03em;vertical-align:middle;flex:none;object-fit:contain}
+img.tlogo{background:#fff;padding:2px 4px;width:34px}
+[data-k]{cursor:pointer}[data-k]:hover{color:var(--text)}
+.segrow{display:flex;align-items:center;gap:3px;margin-top:4px}.segrow b{width:30px;font-weight:500}
+.segrow i{flex:1;height:12px;border-radius:2px;min-width:3px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;border:1px solid var(--line);vertical-align:-1px}
+.f-YELLOW,.f-DOUBLE\ YELLOW{background:var(--med)}.f-GREEN,.f-CLEAR{background:var(--inter)}.f-RED{background:var(--soft)}.f-BLUE{background:var(--wet)}.f-CHEQUERED{background:var(--text)}
+.feature-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;overflow:auto;align-content:start;flex:1;min-height:0}
+.feature-card{grid-column:span 12;display:flex;flex-direction:column;min-width:0;min-height:280px;max-height:520px;overflow:hidden;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:4px}
+.feature-card h3{flex:none;margin:0 0 8px;font-size:17px;font-weight:600}
+.feature-card .ctl{flex:none}
+.feature-table{flex:1;min-height:0;overflow:auto}
+.feature-chart{flex:1;min-height:220px;overflow:hidden}
+.feature-chart svg{width:100%;height:100%}
+.feature-radio{flex:1;min-height:0}
+@media(max-width:900px){.feature-grid{display:block}.feature-card{margin-bottom:10px;min-height:320px}}
+@media(max-width:900px){body{height:auto;overflow:auto}main{display:block;flex:none}main>section{margin-bottom:10px;height:70vh}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pit Wall</h1>
+  <div class="pick">
+    <select id="year" aria-label="Season"></select>
+    <select id="meeting" aria-label="Grand Prix"></select>
+    <select id="session" aria-label="Session"></select>
+    <label class="ffbox" title="Address of fastf1_server.py">FastF1 <input id="ffurl" value="" placeholder="same origin" aria-label="FastF1 server address"><span id="ffdot" class="off" title="FastF1 server not checked yet"></span></label>
+    <label class="ffbox" title="Send OpenF1 requests through fastf1_server.py, which saves answers on disk and paces requests for you"><input type="checkbox" id="ffcache" checked> Cache</label>
+    <label class="ffbox" title="Poll OpenF1 every 8 seconds during a live session"><input type="checkbox" id="livepoll"> Live</label>
+    <button id="cachebtn" type="button" class="exp1" title="Inspect or pre-warm FastF1 cache">Cache info</button>
+    <button id="themetoggle" type="button" class="exp1" title="Switch colour theme">Light theme</button>
+  </div>
+</header>
+<div id="banner" class="banner"></div>
+<div class="tabrow"><nav id="tabs" aria-label="Dashboard views"><button type="button" data-t="overview">Overview</button><button type="button" data-t="report">Report</button><button type="button" data-t="qual" id="tabq" hidden>Qualifying</button><button type="button" data-t="strategy">Strategy</button><button type="button" data-t="lab">Strategy lab</button><button type="button" data-t="compare">Compare</button><button type="button" data-t="conditions">Conditions</button><button type="button" data-t="replay">Replay</button><button type="button" data-t="telemetry">Telemetry</button><button type="button" data-t="racepace">Race pace</button><button type="button" data-t="context">Context</button><button type="button" data-t="standings">Standings</button><button type="button" data-t="season">Season</button><button type="button" data-t="features">Features</button></nav><div class="rightbox"><button id="copylink" type="button" class="exp1" title="Copy a link to this exact view">Copy link</button><div id="status" class="status" role="status">Loading seasons…</div></div></div>
+<main>
+  <section data-t="overview" data-w="12"><h2>Results</h2>
+    <div class="ctl"><label>Sort by <select id="ressort"><option value="pos">Position</option><option value="laps">Laps</option><option value="stops">Stops</option><option value="best">Best stop</option><option value="made">Passes made</option><option value="lost">Passes lost</option></select></label><button id="resdir" type="button" class="ghost">Ascending</button><span class="sub">You can also click the column headings.</span></div><div class="scroll"><table id="grid"></table></div></section>
+  <section data-t="overview" data-w="5"><h2>Lap times</h2><div class="chips" id="chips"></div><div class="scroll fill"><svg id="chart" width="100%" viewBox="0 0 700 300" role="img" aria-label="Lap time chart"></svg></div></section>
+  <section data-t="overview" data-w="7"><h2>Pace, sectors and speed traps</h2>
+    <div class="ctl"><label>Sort by <select id="pacesort"><option value="lap">Best lap</option><option value="s1">Sector 1</option><option value="s2">Sector 2</option><option value="s3">Sector 3</option><option value="ideal">Ideal lap</option><option value="i1">Speed trap I1</option><option value="i2">Speed trap I2</option><option value="st">Speed trap finish line</option><option value="driver">Driver</option></select></label><button id="pacedir" type="button" class="ghost">Ascending</button><span class="sub">Or click a column heading.</span></div><div class="scroll"><table id="pace"></table></div><div class="ctl" style="margin-top:6px"><label>Fastest-lap mini-sectors <select id="segdrv"></select></label></div><div id="seg"></div></section>
+  <section data-t="strategy" data-w="4"><h2>Tyre stints</h2><div id="stints"></div><div class="legend"><span style="--k:var(--soft)">Soft</span><span style="--k:var(--med)">Medium</span><span style="--k:var(--hard)">Hard</span><span style="--k:var(--inter)">Inter</span><span style="--k:var(--wet)">Wet</span></div></section>
+  <section data-t="strategy" data-w="4"><h2>Pit stops</h2>
+    <div class="ctl"><label>Sort by <select id="pitsort"><option value="lap">Lap</option><option value="stop">Stationary time</option><option value="lane">Pit lane time</option><option value="driver">Driver</option></select></label><button id="pitdir" type="button" class="ghost">Ascending</button><label>Driver <select id="pitdrv"><option value="">All drivers</option></select></label></div><div id="pitsum" class="sub" style="margin-bottom:6px"></div><div class="scroll"><table id="pits"></table></div></section>
+  <section data-t="conditions" data-w="4"><h2>Track conditions</h2><div class="wx" id="wx"></div><svg id="wxc" viewBox="0 0 700 180" width="100%" style="margin-top:6px" role="img" aria-label="Air and track temperature over the session"></svg></section>
+  <section data-t="conditions" data-w="4"><h2>Race control</h2><div class="feed" id="feed"></div></section>
+  <section data-t="replay" data-w="12"><h2>Cars on track</h2>
+    <div class="ctl">
+      <label>Lap <select id="tlap" aria-label="Lap to replay" style="min-width:70px"></select></label>
+      <button id="tload" type="button">Load lap</button>
+      <button id="tplay" type="button" disabled>Play</button>
+      <label>Speed <select id="tspd" style="min-width:70px"><option value="1">1x</option><option value="2" selected>2x</option><option value="4">4x</option><option value="8">8x</option></select></label><label title="Colours the circuit using the car you are following, or the first car if none is selected">Colour track by <select id="mapmode"><option value="speed" selected>Speed</option><option value="gear">Gear</option><option value="drive">Throttle and brake</option><option value="off">Plain</option></select></label><label title="Show where the selected car would rejoin if it pitted right now"><input type="checkbox" id="pitghost"> Pit ghost</label>
+      <input id="tbar" type="range" min="0" max="1" value="0" step="100" disabled aria-label="Replay position">
+      <span id="tclock" class="num"></span>
+    </div>
+    <div id="tinfo" style="color:var(--mute);margin-bottom:8px"></div>
+    <div class="chips" id="tevt"></div>
+    <div class="trk"><svg id="tmap" viewBox="0 0 700 460" role="img" aria-label="Track map with car positions"></svg>
+    <div class="scroll"><table id="ttab"></table></div></div>
+  </section>
+  <section data-t="strategy" data-w="4"><h2>Overtakes</h2><div class="feed" id="ovt"></div></section>
+  <section data-t="conditions" data-w="4"><h2>Team radio</h2>
+    <div class="ctl"><label>Search <input id="featureRadioSearch" type="search" placeholder="Filter transcripts"></label><button id="featureTranscribeAll" type="button" class="ghost">Transcribe all</button><span id="featureRadioStatus" class="sub"></span></div>
+    <div class="feed feature-radio" id="radio"></div>
+  </section>
+  <section data-t="standings" data-w="6"><h2>Drivers' championship</h2><div class="scroll"><table id="cdrv"></table></div></section>
+  <section data-t="standings" data-w="6"><h2>Constructors' championship</h2><div class="scroll"><table id="cteam"></table></div></section>
+  <section data-t="telemetry" data-w="12"><h2>Telemetry</h2>
+    <div class="ctl"><label>Driver A <select id="tmA"></select></label><label>Driver B <select id="tmB"></select></label><label>Lap <select id="tmlap"></select></label><label>Source <select id="tmsrc"><option value="openf1">OpenF1</option><option value="fastf1">FastF1 (local server)</option></select></label><button id="tmload" type="button">Compare</button><span id="tminfo" class="sub"></span></div>
+    <div class="tmwrap"><div class="scroll fill"><svg id="tmchart" viewBox="0 0 900 600" role="img" aria-label="Telemetry traces for speed, throttle, brake, gear, RPM and DRS"></svg></div><div class="scroll"><svg id="tmdom" viewBox="0 0 360 240" style="width:100%;background:var(--bg);border-radius:4px;margin-bottom:10px;display:none" role="img" aria-label="Track dominance map"></svg><table id="tmread"></table><table id="tmstats" style="margin-top:12px"></table><table id="tmcorners" style="margin-top:12px"></table></div></div>
+  </section>
+  <section data-t="qual" data-w="7"><h2>Qualifying results</h2><div class="scroll"><table id="qtab"></table></div></section>
+  <section data-t="qual" data-w="5"><h2>Flying laps through the session</h2>
+    <div class="chips" id="qchips"></div>
+    <div class="scroll fill"><svg id="qchart" viewBox="0 0 700 360" role="img" aria-label="Flying laps through qualifying"></svg></div>
+    <div class="legend"><span style="--k:var(--soft)">Soft</span><span style="--k:var(--med)">Medium</span><span style="--k:var(--hard)">Hard</span><span style="--k:var(--inter)">Inter</span><span style="--k:var(--wet)">Wet</span></div>
+  </section>
+  <section data-t="compare" data-w="5"><h2>Driver comparison</h2>
+    <div class="ctl"><label>Driver A <select id="cmpA"></select></label><label>Driver B <select id="cmpB"></select></label></div>
+    <div class="scroll"><table id="cmptab"></table><div id="cmpstint" style="margin-top:12px"></div></div>
+  </section>
+  <section data-t="compare" data-w="7"><h2>Gap and pace between the two</h2>
+    <div class="ctl"><label>Chart <select id="cmpmode"><option value="gap">Gap on track</option><option value="delta">Lap time difference</option></select></label><span id="cmpnote" class="sub"></span></div>
+    <div class="scroll fill"><svg id="cmpchart" viewBox="0 0 900 380" role="img" aria-label="Gap and pace between two drivers"></svg></div>
+  </section>
+  <section data-t="season" data-w="5"><h2>Season calendar</h2>
+    <div id="seanext" class="sub" style="margin-bottom:6px"></div><div class="scroll"><table id="seacal"></table></div>
+    <div class="src">Calendar and winners: Jolpica-F1</div></section>
+  <section data-t="season" data-w="7"><h2>Championship points by round</h2>
+    <div class="ctl"><label>Show <select id="seamode"><option value="drivers">Drivers</option><option value="teams">Constructors</option></select></label><span id="seainfo" class="sub"></span></div>
+    <div class="chips" id="seachips"></div>
+    <div class="scroll fill"><svg id="seachart" viewBox="0 0 900 380" role="img" aria-label="Championship points after each round"></svg></div></section>
+  <section data-t="report" data-w="5"><h2>Race facts</h2><div class="racefacts"><div id="repbody" class="rep"></div></div></section>
+  <section data-t="report" data-w="7"><h2>Teammate head-to-head</h2><div class="scroll"><table id="h2h"></table></div></section>
+  <section data-t="lab" data-w="12"><h2>Race trace</h2>
+    <div class="ctl"><label>Chart <select id="labmode"><option value="pos">Position by lap</option><option value="gap">Gap to leader</option></select></label><span class="sub">Click driver buttons to highlight them. Yellow bands are safety car periods and blue bands are virtual safety cars.</span></div>
+    <div class="chips" id="labchips"></div>
+    <div class="scroll fill"><svg id="labchart" viewBox="0 0 900 340" role="img" aria-label="Race trace by lap"></svg></div>
+  </section>
+  <section data-t="lab" data-w="7"><h2>Tyre wear and pit window</h2>
+    <div class="ctl"><label>At lap <select id="lablap"></select></label><label>Pit loss (s) <input id="labloss" type="number" value="22" min="5" max="60" step="0.5" style="width:76px"></label><span id="labnote" class="sub"></span></div>
+    <div class="scroll"><table id="labtyre"></table></div>
+  </section>
+  <section data-t="lab" data-w="5"><h2>Safety car and pit stops</h2><div id="labsc" class="scroll"></div></section>
+  <section data-t="racepace" data-w="12"><h2>Race pace and tyre wear (FastF1)</h2>
+    <div class="ctl"><label>Source <select id="rpsrc"><option value="openf1">OpenF1 (instant)</option><option value="fastf1">FastF1 (local server)</option></select></label><label>Driver <select id="rpdrv"></select></label><label>X axis <select id="rpx"><option value="lap">Lap number</option><option value="age">Tyre age</option></select></label><label><input type="checkbox" id="rpclean" checked> Clean laps only</label><button id="rpload" type="button">Load race pace</button><span id="rpinfo" class="sub"></span></div>
+    <div class="tmwrap"><div class="scroll fill"><svg id="rpchart" viewBox="0 0 900 460" role="img" aria-label="Lap times by tyre stint"></svg></div><div class="scroll"><table id="rpstints"></table></div></div>
+  </section>
+  <section data-t="context" data-w="4"><h2>Circuit weather, live</h2>
+    <div id="ctxwxmsg" class="sub" style="margin-bottom:6px"></div><div class="wx" id="ctxwxcards"></div>
+    <div class="sub" style="margin-top:8px">Temperature (°C), from yesterday to three days ahead</div><svg id="ctxtemp" viewBox="0 0 700 150" role="img" aria-label="Hourly temperature"></svg>
+    <div class="sub">Chance of rain (%)</div><svg id="ctxrain" viewBox="0 0 700 150" role="img" aria-label="Hourly chance of rain"></svg>
+    <div class="src">Weather data: Open-Meteo.com (CC BY 4.0)</div></section>
+  <section data-t="context" data-w="4"><h2>Circuit history</h2>
+    <div id="ctxhmsg" class="sub" style="margin-bottom:6px"></div><div class="scroll"><table id="ctxhist"></table></div>
+    <div class="src">Race history: Jolpica-F1 (community Ergast successor)</div></section>
+  <section data-t="context" data-w="4"><h2>Driver profile</h2>
+    <div class="ctl"><label>Driver <select id="ctxdrv"></select></label></div><div id="ctxprof" class="scroll"></div>
+    <div class="src">Photo and bio: Wikipedia (CC BY-SA). Career totals: Jolpica-F1.</div></section>
+  <section data-t="features" data-w="12" id="featurepage" hidden>
+    <h2>Feature lab</h2>
+    <div class="sub" style="margin-bottom:8px">New analysis tools and visualizations live here; the original dashboard tabs retain their existing layout.</div>
+    <div class="ctl">
+      <button id="featurecompare" type="button" class="ghost">Compare top 2</button>
+      <button id="featuretelemetry" type="button" class="ghost">Telemetry top 2</button>
+      <span id="featurestatus" class="sub"></span>
+    </div>
+    <div class="feature-grid">
+      <div class="feature-card" style="grid-column:span 12;min-height:520px;max-height:760px">
+        <h3>Race pace consistency</h3>
+        <div class="ctl"><label>Source <select id="featureboxsource"><option value="openf1">OpenF1</option><option value="fastf1">FastF1</option></select></label><button id="featureboxload" type="button" class="ghost">Load FastF1 laps</button></div>
+        <div class="scroll feature-chart"><svg id="featurebox" viewBox="0 0 1200 600" role="img" aria-label="Median, interquartile range and min/max race pace"></svg></div>
+      </div>
+      <div class="feature-card" style="grid-column:span 12">
+        <h3>Sector &amp; speed-trap delta to best</h3>
+        <div class="ctl"><label>Show gaps <input type="checkbox" id="featureheat" checked></label><span class="sub">Time losses are positive; speed losses are negative.</span></div>
+        <div class="scroll feature-table"><table id="featurepace"></table></div>
+      </div>
+      <div class="feature-card" style="grid-column:span 12">
+        <h3>Undercut / overcut audit</h3>
+        <div id="featureaudit" class="scroll feature-table"></div>
+      </div>
+      <div class="feature-card" style="grid-column:span 6">
+        <h3>Compound-aware pit rejoin</h3>
+        <div class="ctl"><label>Driver <select id="featuresimdriver"></select></label><label>Lap <select id="featuresimlap"></select></label></div>
+        <div class="ctl"><label>Pit loss (s) <input id="featuresimloss" type="number" value="22" min="5" max="60" step="0.5" style="width:76px"></label><label>Target compound <select id="featuresimcompound"><option>SOFT</option><option selected>MEDIUM</option><option>HARD</option></select></label></div>
+        <div id="featuresimout" class="sub"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+const API="https://api.openf1.org/v1/";
+const $=id=>document.getElementById(id);
+const st=(m,e)=>{$("status").textContent=m;$("status").className="status"+(e?" err":"")};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let last=0,oq=Promise.resolve();
+const OCACHE=new Map(),reqLog=[];
+let openf1DbPromise=null;
+function openf1Db(){
+  if(!("indexedDB" in window))return Promise.resolve(null);
+  if(!openf1DbPromise)openf1DbPromise=new Promise(resolve=>{
+    const request=indexedDB.open("pitwall-openf1-v1",1);
+    request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains("responses"))request.result.createObjectStore("responses",{keyPath:"key"})};
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>resolve(null);
+    request.onblocked=()=>resolve(null);
+  });
+  return openf1DbPromise;
+}
+async function openf1DbGet(key){
+  try{
+    const db=await openf1Db();if(!db)return null;
+    return await new Promise(resolve=>{
+      const request=db.transaction("responses","readonly").objectStore("responses").get(key);
+      request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>resolve(null);
+    });
+  }catch(error){console.warn("IndexedDB cache read failed.",error);return null}
+}
+async function openf1DbPut(key,value){
+  try{
+    const db=await openf1Db();if(!db)return;
+    await new Promise(resolve=>{
+      const request=db.transaction("responses","readwrite").objectStore("responses").put({key,value,savedAt:Date.now()});
+      request.onsuccess=()=>resolve();request.onerror=()=>resolve();
+    });
+  }catch(error){console.warn("IndexedDB cache write failed.",error)}
+}
+async function openf1DbClear(){
+  try{
+    const db=await openf1Db();if(!db)return;
+    await new Promise(resolve=>{
+      const request=db.transaction("responses","readwrite").objectStore("responses").clear();
+      request.onsuccess=()=>resolve();request.onerror=()=>resolve();
+    });
+  }catch(error){console.warn("IndexedDB cache clear failed.",error)}
+}
+const viaProxy=()=>!!($("ffcache")&&$("ffcache").checked);
+async function oFetch(path){
+  const proxy=viaProxy();
+  for(let i=0;i<6;i++){
+    if(!proxy){
+      // OpenF1's free tier allows roughly 3 requests a second and 30 a minute, so stay under both
+      const now=Date.now();
+      while(reqLog.length&&now-reqLog[0]>60000)reqLog.shift();
+      if(reqLog.length>=26){const w=60000-(now-reqLog[0])+200;st(`Pausing ${Math.ceil(w/1000)} s to stay within OpenF1's rate limit…`);await sleep(w);continue}
+      const gap=Math.max(0,380-(now-last));if(gap)await sleep(gap);
+      last=Date.now();reqLog.push(last);
+    }
+    let r;
+    try{r=await fetch((proxy?ffBase()+"/api/openf1/":API)+path)}
+    catch(e){throw new Error(proxy?"Couldn't reach the local cache server. Start fastf1_server.py or untick Cache.":"Couldn't reach OpenF1. Check your connection.")}
+    if(r.status===429){const w=Math.max((+r.headers.get("Retry-After")||0)*1000,4000*(i+1));st(`OpenF1 asked us to slow down. Retrying in ${Math.ceil(w/1000)} s…`);await sleep(w);continue}
+    if(r.status===404)return[];
+    if(!r.ok)throw new Error(path.split("?")[0]+" returned "+r.status);
+    return r.json();
+  }
+  throw new Error("OpenF1 is still rate limiting. Wait a minute and try again.");
+}
+function get(path,q,raw=""){
+  const key=path+"?"+new URLSearchParams(q)+raw,e=OCACHE.get(key);
+  if(e&&Date.now()-e.t<600000)return e.p;           // repeat requests within 10 minutes cost nothing
+  const p=oq.then(async()=>{
+    const saved=await openf1DbGet(key),live=/^(position|race_control|weather|team_radio)\?/.test(key);
+    const ttl=live?0:/^(meetings|sessions)\?/.test(key)?3600000:43200000;
+    if(saved&&Date.now()-saved.savedAt<ttl)return saved.value;
+    const value=await oFetch(key);
+    await openf1DbPut(key,value);
+    return value;
+  });
+  oq=p.catch(()=>{});
+  OCACHE.set(key,{t:Date.now(),p});
+  p.catch(()=>OCACHE.delete(key));
+  return p;
+}
+const fill=(el,items,val,txt)=>{el.innerHTML=items.map(x=>`<option value="${val(x)}">${txt(x)}</option>`).join("")};
+const fmtLap=s=>{if(s==null)return"–";const m=Math.floor(s/60);return m+":"+(s-m*60).toFixed(3).padStart(6,"0")};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let drivers={},laps=[],picked=new Set(),token=0;
+
+async function init(){
+  const now=new Date().getFullYear();
+  const years=[];for(let y=now;y>=2023;y--)years.push(y);
+  fill($("year"),years,y=>y,y=>y);
+  if(HS.y&&years.includes(+HS.y))$("year").value=HS.y;
+  $("year").onchange=loadMeetings;$("meeting").onchange=loadSessions;$("session").onchange=loadSession;
+  loadMeetings();
+}
+async function loadMeetings(){
+  try{
+    st("Loading Grands Prix…");
+    const ms=(await get("meetings",{year:$("year").value})).filter(m=>!/test/i.test(m.meeting_name));
+    if(!ms.length){fill($("meeting"),[],()=>"",()=>"");$("session").innerHTML="";st("No races found for this season yet.",1);return}
+    MEET=ms.reverse();fill($("meeting"),MEET,m=>m.meeting_key,m=>esc(m.meeting_name));
+    if(HS.m&&[...$("meeting").options].some(o=>o.value===HS.m))$("meeting").value=HS.m;HS.m=null;
+    loadSessions();
+  }catch(e){st(e.message,1)}
+}
+async function loadSessions(){
+  try{
+    const ss=await get("sessions",{meeting_key:$("meeting").value});
+    SESS=ss;fill($("session"),ss,s=>s.session_key,s=>esc(s.session_name));
+    const race=ss.find(s=>s.session_name==="Race");
+    if(race)$("session").value=race.session_key;
+    if(HS.s&&[...$("session").options].some(o=>o.value===HS.s))$("session").value=HS.s;HS.s=null;
+    loadSession();
+  }catch(e){st(e.message,1)}
+}
+const HQ=new URLSearchParams(location.hash.slice(1)),HS={y:HQ.get("y"),m:HQ.get("m"),s:HQ.get("s"),t:HQ.get("t")};
+function saveHash(){try{history.replaceState(null,"","#"+new URLSearchParams({y:$("year").value,m:$("meeting").value,s:$("session").value,t:activeTab}))}catch(e){}}
+const STALE={};
+const opt=async(p,q)=>{try{return await get(p,q)}catch(e){return[]}};
+let MEET=[],SESS=[],D={},lapsBy={},posBy={};
+const lastOf=a=>a&&a[a.length-1];
+const val=v=>Array.isArray(v)?[...v].reverse().find(x=>x!=null):v;
+const fmtT=s=>{s=val(s);if(s==null)return"–";if(typeof s!=="number")return esc(s);if(s>=3600){const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h+":"+String(m).padStart(2,"0")+":"+(s%60).toFixed(3).padStart(6,"0")}return fmtLap(s)};
+const gapT=v=>{v=val(v);return v==null?"–":typeof v==="number"?"+"+v.toFixed(3):esc(v)};
+const lapAt=(n,d)=>{const a=lapsBy[n];if(!a)return"";const t=Date.parse(d);let r="";for(const l of a){if(l.ts<=t)r=l.lap_number;else break}return r};
+const clock=d=>new Date(d).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
+function clearAll(){["grid","pace","stints","pits","wx","wxc","feed","ovt","radio","cdrv","cteam","chips","seg","segdrv","chart","tevt","tmchart","tmstats","tmread","ctxhist","ctxprof","ctxwxcards","ctxtemp","ctxrain","ctxhmsg","ctxwxmsg","rpchart","rpstints","labchips","labchart","labtyre","labsc","repbody","h2h","qtab","qchips","qchart"].forEach(i=>$(i).innerHTML="")}
+function renderBanner(){
+  const m=MEET.find(x=>x.meeting_key==$("meeting").value),s=SESS.find(x=>x.session_key==$("session").value);
+  if(!m){$("banner").innerHTML="";return}
+  const f=d=>new Date(d).toLocaleString([], {dateStyle:"medium",timeStyle:"short"});
+  $("banner").innerHTML=`<div class="bn">${m.country_flag?`<img src="${esc(m.country_flag)}" alt="${esc(m.country_name)} flag" height="28">`:""}<div><h2>${esc(m.meeting_official_name||m.meeting_name)}</h2><div class="sub">${esc(m.circuit_short_name)}, ${esc(m.location)}, ${esc(m.country_name)} (${esc(m.country_code)}). Weekend ${f(m.date_start)} to ${f(m.date_end)}, UTC offset ${esc(m.gmt_offset)}.</div>${s?`<div class="sub">${esc(s.session_name)} (${esc(s.session_type)}): ${f(s.date_start)} to ${f(s.date_end)}. Meeting ${m.meeting_key} (${esc(m.meeting_code||"")}, ${m.year}), session ${s.session_key}, circuit ${m.circuit_key}, country ${m.country_key}.</div>`:""}</div></div>${m.circuit_image?`<img class="circ" src="${esc(m.circuit_image)}" alt="Circuit layout">`:""}`;
+}
+async function loadSession(){
+  const key=$("session").value,me=++token;if(!key)return;
+  saveHash();syncQual();
+  laps=[];D={res:[],grid:[],pos:[],stints:[],pits:[],ov:[],rc:[],radio:[]};lapsBy={};posBy={};TM=null;FFL=null;LAB=null;ctxKey=null;
+  clearAll();renderBanner();setupTrack([]);
+  const q={session_key:key},chk=r=>{if(me!==token)throw STALE;return r};
+  try{
+    st("Loading drivers…");
+    const ds=chk(await get("drivers",q));
+    drivers={};ds.forEach(d=>drivers[d.driver_number]=d);
+    st("Loading results and grid…");
+    D.res=chk(await opt("session_result",q));D.grid=chk(await opt("starting_grid",q));D.pos=chk(await get("position",q));
+    D.pos.forEach(p=>{(posBy[p.driver_number]||(posBy[p.driver_number]=[])).push({t:Date.parse(p.date),p:p.position})});
+    Object.values(posBy).forEach(a=>a.sort((x,y)=>x.t-y.t));
+    let order=renderResults();
+    st("Loading laps…");
+    laps=chk(await get("laps",q));
+    laps.forEach(l=>{if(l.date_start)(lapsBy[l.driver_number]||(lapsBy[l.driver_number]=[])).push({lap_number:l.lap_number,ts:Date.parse(l.date_start)})});
+    Object.values(lapsBy).forEach(a=>a.sort((x,y)=>x.ts-y.ts));
+    if(!order.length)order=[...new Set(laps.map(l=>l.driver_number))];
+    picked=new Set(order.slice(0,3));
+    renderChips(order);renderChart();renderPace(order);setupTrack(order);setupTelemetry(order);
+    st("Loading tyres, pit stops and overtakes…");
+    D.stints=chk(await get("stints",q));renderStints(D.stints,order);
+    D.pits=chk(await opt("pit",q));renderPits(D.pits);
+    D.ov=chk(await opt("overtakes",q));renderOv(D.ov);
+    renderResults();
+    st("Loading weather and race control…");
+    D.wx=chk(await get("weather",q));renderWx(D.wx);
+    D.rc=chk(await get("race_control",q));renderFeed(D.rc);
+    st("Loading team radio and championship…");
+    D.radio=chk(await opt("team_radio",q));renderRadio(D.radio);
+    renderChamp($("cdrv"),chk(await opt("championship_drivers",q)),false);
+    renderChamp($("cteam"),chk(await opt("championship_teams",q)),true);
+    st("");D.done=true;autoTrack();autoTM();autoCtx();drawRP();renderLab();renderReport();renderQual();
+  }catch(e){if(e===STALE)return;st(e.message,1)}
+}
+function lastPositions(pos){
+  const m={};pos.forEach(p=>{m[p.driver_number]=p});
+  return Object.values(m).sort((a,b)=>a.position-b.position).map(p=>p.driver_number);
+}
+const col=n=>"#"+(drivers[n]?.team_colour||"888888");
+const code=n=>drivers[n]?.name_acronym||n;
+/* Team logos. OpenF1 has no logo images, so each team gets a colour badge with its initials.
+   To use real logos, add image paths or URLs here, keyed by the exact team name, e.g.
+   "Ferrari":"logos/ferrari.svg" */
+const TEAM_LOGOS={};
+const TEAM_MARK={"Red Bull Racing":"RBR","Racing Bulls":"RB","McLaren":"MCL","Mercedes":"MER","Ferrari":"FER","Alpine":"ALP","Williams":"WIL","Aston Martin":"AMR","Haas F1 Team":"HAAS","Kick Sauber":"SAU","Audi":"AUDI","Cadillac":"CAD"};
+function teamLogo(name,colour){
+  if(!name)return"";
+  if(TEAM_LOGOS[name])return `<img class="tlogo" src="${esc(TEAM_LOGOS[name])}" alt="${esc(name)} logo" title="${esc(name)}">`;
+  const hex=(colour||"888888").replace("#",""),r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);
+  const dark=(0.299*r+0.587*g+0.114*b)<140;
+  const mark=TEAM_MARK[name]||name.split(/\s+/).map(w=>w[0]).join("").slice(0,3).toUpperCase();
+  return `<span class="tlogo" title="${esc(name)}" style="background:#${hex};color:${dark?"#fff":"#111"}">${esc(mark)}</span>`;
+}
+let resS={k:"pos",d:1};
+const RES_DIR={pos:1,laps:-1,stops:-1,best:1,made:-1,lost:-1};
+function renderResults(){
+  const {res,grid,pos,pits,ov}=D;
+  const gridBy={};grid.forEach(g=>gridBy[g.driver_number]=g.position);
+  const firstP={},lastP={};pos.forEach(p=>{if(firstP[p.driver_number]==null)firstP[p.driver_number]=p.position;lastP[p.driver_number]=p.position});
+  const rows=res.length?[...res].sort((a,b)=>(a.position??99)-(b.position??99)):Object.keys(lastP).map(n=>({driver_number:+n,position:lastP[n]})).sort((a,b)=>a.position-b.position);
+  if(!rows.length){$("grid").innerHTML="<tr><td>No result data for this session.</td></tr>";return[]}
+  const stops={},best={},made={},lost={};
+  pits.forEach(p=>{stops[p.driver_number]=(stops[p.driver_number]||0)+1;const d=p.stop_duration??p.pit_duration;if(d!=null&&(best[p.driver_number]==null||d<best[p.driver_number]))best[p.driver_number]=d});
+  ov.forEach(o=>{made[o.overtaking_driver_number]=(made[o.overtaking_driver_number]||0)+1;lost[o.overtaken_driver_number]=(lost[o.overtaken_driver_number]||0)+1});
+  const KEY={pos:r=>r.position??lastP[r.driver_number],laps:r=>r.number_of_laps,stops:r=>stops[r.driver_number]||0,best:r=>best[r.driver_number],made:r=>made[r.driver_number]||0,lost:r=>lost[r.driver_number]||0};
+  const kf=KEY[resS.k]||KEY.pos;
+  const disp=[...rows].sort((a,b)=>{const x=kf(a),y=kf(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return (x<y?-1:x>y?1:0)*resS.d});
+  const ar=k=>resS.k===k?(resS.d>0?" ▲":" ▼"):"",H=(k,t,c="")=>`<th class="${c}" data-k="${k}" title="Sort by ${t}">${t}${ar(k)}</th>`;
+  $("grid").innerHTML="<tr>"+H("pos","Pos")+"<th>Driver</th><th>Team</th><th class=r>Grid</th><th class=r>+/-</th><th class=r>Time</th><th class=r>Gap</th>"+H("laps","Laps","r")+H("stops","Stops","r")+H("best","Best stop","r")+`<th class=r>Passes <span data-k="made" title="Sort by passes made">made${ar("made")}</span> / <span data-k="lost" title="Sort by passes lost">lost${ar("lost")}</span></th></tr>`+disp.map(r=>{
+    const n=r.driver_number,d=drivers[n]||{},g=gridBy[n]??firstP[n],p=r.position??lastP[n];
+    const ch=g!=null&&p!=null?g-p:null,flag=r.dsq?"DSQ":r.dns?"DNS":r.dnf?"DNF":"";
+    return `<tr><td class=pos>${p??"–"}</td><td title="${esc(d.broadcast_name||"")}"><i class=team style="background:${col(n)}"></i>${d.headshot_url?`<img class=hs src="${esc(d.headshot_url)}" alt="" loading=lazy>`:""}${esc(d.full_name||n)} <small>#${n}</small></td><td>${teamLogo(d.team_name,d.team_colour)}${esc(d.team_name||"")}</td><td class=r>${g??"–"}</td><td class=r style="color:${ch>0?"var(--inter)":ch<0?"var(--soft)":"var(--mute)"}">${ch==null?"–":ch>0?"▲"+ch:ch<0?"▼"+-ch:"–"}</td><td class=r>${flag?`<b class=brk>${flag}</b>`:fmtT(r.duration)}</td><td class=r>${p===1?"":gapT(r.gap_to_leader)}</td><td class=r>${r.number_of_laps??"–"}</td><td class=r>${stops[n]||0}</td><td class=r>${best[n]!=null?best[n].toFixed(1)+" s":"–"}</td><td class=r>${made[n]||0} / ${lost[n]||0}</td></tr>`}).join("");
+  return rows.map(r=>r.driver_number);
+}
+const SEGC={2048:"var(--med)",2049:"var(--inter)",2051:"#a855f7",2064:"var(--mute)"};
+let paceS={k:"lap",d:1},PB=null;
+const PACE_DIR={driver:1,lap:1,s1:1,s2:1,s3:1,ideal:1,i1:-1,i2:-1,st:-1};
+function drawPace(){
+  if(!PB)return;
+  const {by,ob}=PB,f=paceS.k==="driver"?n=>code(n):n=>by[n][paceS.k];
+  const ns=[...PB.ns].sort((a,b)=>{const x=f(a),y=f(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return (x<y?-1:x>y?1:0)*paceS.d});
+  const ar=k=>paceS.k===k?(paceS.d>0?" ▲":" ▼"):"",H=(k,t,c="")=>`<th class="${c}" data-k="${k}" title="Sort by ${t}">${t}${ar(k)}</th>`;
+  const c=(n,k,fm)=>`<td class="r ${by[n][k]===ob[k]?"pb":""}">${by[n][k]==null?"–":fm(by[n][k])}</td>`,s3=v=>v.toFixed(3);
+  $("pace").innerHTML="<tr>"+H("driver","Driver")+H("lap","Best lap","r")+H("s1","S1","r")+H("s2","S2","r")+H("s3","S3","r")+H("ideal","Ideal","r")+H("i1","I1 km/h","r")+H("i2","I2 km/h","r")+H("st","Finish km/h","r")+"</tr>"+ns.map(n=>`<tr><td><i class=team style="background:${col(n)}"></i>${esc(code(n))}</td>${c(n,"lap",fmtLap)}${c(n,"s1",s3)}${c(n,"s2",s3)}${c(n,"s3",s3)}${c(n,"ideal",fmtLap)}${c(n,"i1",v=>v)}${c(n,"i2",v=>v)}${c(n,"st",v=>v)}</tr>`).join("");
+}
+function renderPace(order){
+  const by={};
+  laps.forEach(l=>{const b=by[l.driver_number]||(by[l.driver_number]={});
+    [["lap","lap_duration"],["s1","duration_sector_1"],["s2","duration_sector_2"],["s3","duration_sector_3"]].forEach(([k,f])=>{if(l[f]!=null&&(b[k]==null||l[f]<b[k]))b[k]=l[f]});
+    [["i1","i1_speed"],["i2","i2_speed"],["st","st_speed"]].forEach(([k,f])=>{if(l[f]!=null&&(b[k]==null||l[f]>b[k]))b[k]=l[f]})});
+  const ns=Object.keys(by).map(Number);
+  if(!ns.length){$("pace").innerHTML="<tr><td>No lap data.</td></tr>";return}
+  ns.forEach(n=>{const b=by[n];b.ideal=b.s1!=null&&b.s2!=null&&b.s3!=null?b.s1+b.s2+b.s3:null});
+  const ob={};["lap","s1","s2","s3","ideal"].forEach(k=>ob[k]=Math.min(...ns.map(n=>by[n][k]).filter(v=>v!=null)));
+  ["i1","i2","st"].forEach(k=>ob[k]=Math.max(...ns.map(n=>by[n][k]).filter(v=>v!=null)));
+  ns.sort((a,b)=>(by[a].lap??1e9)-(by[b].lap??1e9));
+  PB={by,ob,ns};drawPace();
+  $("segdrv").innerHTML=ns.map(n=>`<option value="${n}">${esc(code(n))}</option>`).join("");
+  $("segdrv").onchange=renderSeg;renderSeg();
+}
+function renderSeg(){
+  const n=+$("segdrv").value,ls=laps.filter(l=>l.driver_number===n&&l.lap_duration);
+  if(!ls.length){$("seg").innerHTML="";return}
+  const l=ls.reduce((a,b)=>b.lap_duration<a.lap_duration?b:a);
+  $("seg").innerHTML=`<div class=sub>Lap ${l.lap_number}, ${fmtLap(l.lap_duration)}. Each box is a mini-sector: purple is fastest overall, green a personal best, yellow slower.</div>`+[1,2,3].map(i=>`<div class=segrow><b>S${i}</b>${(l["segments_sector_"+i]||[]).map(v=>`<i title="code ${v}" style="background:${SEGC[v]||"var(--line)"}"></i>`).join("")}</div>`).join("");
+}
+let pitS={k:"lap",d:1,drv:""};
+const pitDur=p=>p.stop_duration??p.pit_duration;
+function renderPits(pits){
+  const sel=$("pitdrv"),ds=[...new Set(pits.map(p=>p.driver_number))].sort((a,b)=>code(a).localeCompare(code(b)));
+  sel.innerHTML='<option value="">All drivers</option>'+ds.map(n=>`<option value="${n}">${esc(code(n))}</option>`).join("");
+  if(ds.includes(+pitS.drv))sel.value=pitS.drv;else pitS.drv="";
+  if(!pits.length){$("pits").innerHTML="<tr><td>No pit stop data for this session.</td></tr>";$("pitsum").textContent="";return}
+  const timed=pits.filter(p=>pitDur(p)!=null),fp=timed.length?timed.reduce((a,b)=>pitDur(b)<pitDur(a)?b:a):null,fast=fp?pitDur(fp):null;
+  const kf={lap:p=>p.lap_number??1e9,stop:pitDur,lane:p=>p.lane_duration,driver:p=>code(p.driver_number)};
+  const f=kf[pitS.k];
+  const rows=pits.filter(p=>!pitS.drv||p.driver_number==pitS.drv).sort((a,b)=>{
+    const x=f(a),y=f(b);if(x==null&&y==null)return Date.parse(a.date)-Date.parse(b.date);if(x==null)return 1;if(y==null)return -1;
+    return (x<y?-1:x>y?1:0)*pitS.d||Date.parse(a.date)-Date.parse(b.date)});
+  $("pitsum").textContent=`${rows.length} of ${pits.length} stops shown.`+(fp?` Fastest stop: ${code(fp.driver_number)}, ${fast.toFixed(1)} s, lap ${fp.lap_number??"?"}.`:"");
+  $("pits").innerHTML="<tr><th>Lap</th><th>Driver</th><th class=r>Stationary</th><th class=r>Pit lane</th></tr>"+rows.map(p=>`<tr><td>${p.lap_number??"–"}</td><td><i class=team style="background:${col(p.driver_number)}"></i>${esc(code(p.driver_number))}</td><td class="r ${pitDur(p)===fast?"pb":""}">${pitDur(p)!=null?pitDur(p).toFixed(1)+" s":"–"}</td><td class=r>${p.lane_duration!=null?p.lane_duration.toFixed(1)+" s":"–"}</td></tr>`).join("");
+}
+function renderOv(ov){
+  if(!ov.length){$("ovt").innerHTML="<p style='color:var(--mute)'>No overtake data for this session.</p>";return}
+  $("ovt").innerHTML=ov.slice().reverse().map(o=>`<p><time>Lap ${lapAt(o.overtaking_driver_number,o.date)||"?"}</time><b style="color:${col(o.overtaking_driver_number)}">${esc(code(o.overtaking_driver_number))}</b>passed <b style="color:${col(o.overtaken_driver_number)}">${esc(code(o.overtaken_driver_number))}</b> for P${o.position}</p>`).join("");
+}
+function renderRadio(r){
+  if(!r.length){$("radio").innerHTML="<p style='color:var(--mute)'>No team radio for this session.</p>";return}
+  $("radio").innerHTML=r.slice().reverse().map(x=>`<p><time>Lap ${lapAt(x.driver_number,x.date)||"?"}, ${clock(x.date)}</time><b style="color:${col(x.driver_number)}">${esc(code(x.driver_number))}</b><audio controls preload="none" src="${esc(x.recording_url)}"></audio></p>`).join("");
+}
+function renderChamp(el,rows,teams){
+  if(!rows.length){el.innerHTML="<tr><td>No championship data for this session.</td></tr>";return}
+  const colour=r=>teams?"#"+((Object.values(drivers).find(d=>d.team_name===r.team_name)||{}).team_colour||"888888"):col(r.driver_number);
+  rows=[...rows].sort((a,b)=>(a.position_current??99)-(b.position_current??99));
+  el.innerHTML=`<tr><th>Pos</th><th>${teams?"Team":"Driver"}</th><th class=r>Points</th><th class=r>This session</th><th class=r>Moved</th></tr>`+rows.map(r=>{
+    const mv=(r.position_start??r.position_current)-r.position_current,dp=r.points_current-(r.points_start??r.points_current);
+    return `<tr><td class=pos>${r.position_current??"–"}</td><td><i class=team style="background:${colour(r)}"></i>${esc(teams?r.team_name:(drivers[r.driver_number]?.full_name||r.driver_number))}</td><td class=r>${r.points_current}</td><td class=r>${dp>0?"+"+dp:"–"}</td><td class=r style="color:${mv>0?"var(--inter)":mv<0?"var(--soft)":"var(--mute)"}">${mv>0?"▲"+mv:mv<0?"▼"+-mv:"–"}</td></tr>`}).join("");
+}
+function renderChips(order){
+  $("chips").innerHTML=order.map(n=>`<button class="chip" style="--c:${col(n)}" data-n="${n}" aria-pressed="${picked.has(n)}">${esc(code(n))}</button>`).join("");
+  $("chips").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    const n=+b.dataset.n;picked.has(n)?picked.delete(n):picked.add(n);
+    b.setAttribute("aria-pressed",picked.has(n));renderChart();
+  });
+}
+function renderChart(){
+  const svg=$("chart"),W=700,H=300,L=52,B=26,T=10,R=10;
+  const series=[...picked].map(n=>({n,pts:laps.filter(l=>l.driver_number===n&&l.lap_duration&&!l.is_pit_out_lap)}));
+  const all=series.flatMap(s=>s.pts.map(p=>p.lap_duration));
+  if(!all.length){svg.innerHTML=`<text x="20" y="40">Select drivers to compare their laps.</text>`;return}
+  const sorted=[...all].sort((a,b)=>a-b),med=sorted[Math.floor(sorted.length/2)];
+  const hi=Math.min(sorted[sorted.length-1],med*1.12),lo=sorted[0];
+  const maxLap=Math.max(...laps.map(l=>l.lap_number));
+  const x=n=>L+(n-1)/Math.max(1,maxLap-1)*(W-L-R),y=v=>T+(Math.min(v,hi)-lo)/(hi-lo||1)*(H-T-B);
+  let g="";
+  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,yy=y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-6}" y="${yy+4}" text-anchor="end">${fmtLap(v)}</text>`}
+  for(let n=1;n<=maxLap;n+=Math.max(1,Math.round(maxLap/8)))g+=`<text x="${x(n)}" y="${H-8}" text-anchor="middle">${n}</text>`;
+  series.forEach(s=>{
+    const d=s.pts.map((p,i)=>(i?"L":"M")+x(p.lap_number).toFixed(1)+" "+y(p.lap_duration).toFixed(1)).join("");
+    g+=`<path d="${d}" fill="none" stroke="${col(s.n)}" stroke-width="2" stroke-linejoin="round"/>`;
+  });
+  svg.innerHTML=g;
+  const fast=series.map(s=>({n:s.n,t:Math.min(...s.pts.map(p=>p.lap_duration))})).filter(f=>isFinite(f.t));
+  svg.setAttribute("aria-label","Lap time chart. Fastest laps: "+fast.map(f=>code(f.n)+" "+fmtLap(f.t)).join(", "));
+}
+const TY={SOFT:"var(--soft)",MEDIUM:"var(--med)",HARD:"var(--hard)",INTERMEDIATE:"var(--inter)",WET:"var(--wet)"};
+function renderStints(stints,order){
+  if(!stints.length){$("stints").innerHTML="<p style='color:var(--mute)'>No tyre data for this session.</p>";return}
+  const total=Math.max(...stints.map(s=>s.lap_end||0),1);
+  $("stints").innerHTML=order.filter(n=>stints.some(s=>s.driver_number===n)).map(n=>{
+    const bars=stints.filter(s=>s.driver_number===n).sort((a,b)=>a.stint_number-b.stint_number).map(s=>{
+      const len=(s.lap_end||s.lap_start)-s.lap_start+1;
+      return `<i title="${esc(s.compound)}, laps ${s.lap_start}-${s.lap_end||"?"}" style="width:${len/total*100}%;background:${TY[s.compound]||"var(--mute)"}"></i>`}).join("");
+    return `<div class="stint">${teamLogo(drivers[n]?.team_name,drivers[n]?.team_colour)}<b>${esc(code(n))}</b><div class="bar">${bars}</div></div>`}).join("");
+}
+function lines(svg,W,H,series){
+  const L=44,R=8,T=10,B=22,all=series.flatMap(s=>s.v.filter(x=>x!=null));
+  if(!all.length){svg.innerHTML="";return}
+  const lo=Math.min(...all),hi=Math.max(...all),n=Math.max(...series.map(s=>s.v.length));
+  const x=i=>L+i/Math.max(1,n-1)*(W-L-R),y=v=>T+(hi-v)/(hi-lo||1)*(H-T-B);
+  let g=`<text x="${L-5}" y="${T+4}" text-anchor="end">${hi.toFixed(1)}</text><text x="${L-5}" y="${H-B+4}" text-anchor="end">${lo.toFixed(1)}</text><line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--line)"/>`;
+  series.forEach((s,k)=>{
+    const d=s.v.map((v,i)=>v==null?"":(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)).join("");
+    g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2"/><text x="${L+k*110}" y="${H-5}" style="fill:${s.c}">${s.label}</text>`});
+  svg.innerHTML=g;
+}
+function renderWx(w){
+  if(!w.length){$("wx").innerHTML="<p style='color:var(--mute)'>No weather data.</p>";return}
+  const a=w[Math.floor(w.length/2)],rain=w.some(x=>x.rainfall);
+  const cells=[["Air",a.air_temperature+"°C"],["Track",a.track_temperature+"°C"],["Humidity",a.humidity+"%"],["Pressure",a.pressure+" mbar"],["Wind",a.wind_speed+" m/s, "+a.wind_direction+"°"],["Rain",rain?"Yes":"None"]];
+  $("wx").innerHTML=cells.map(c=>`<div><small>${c[0]}</small><span class=num>${c[1]}</span></div>`).join("");
+  lines($("wxc"),700,180,[{c:"var(--wet)",label:"Air °C",v:w.map(x=>x.air_temperature)},{c:"var(--soft)",label:"Track °C",v:w.map(x=>x.track_temperature)}]);
+}
+function renderFeed(rc){
+  if(!rc.length){$("feed").innerHTML="<p style='color:var(--mute)'>No messages.</p>";return}
+  $("feed").innerHTML=rc.slice().reverse().map(m=>{
+    const meta=[m.lap_number!=null?"Lap "+m.lap_number:"",m.category||"",m.scope||"",m.sector!=null?"sector "+m.sector:"",m.driver_number?code(m.driver_number):""].filter(Boolean).join(", ");
+    return `<p><time>${clock(m.date)}</time><span class="flag f-${esc(m.flag||"")}"></span>${esc(m.message)} <small style="color:var(--mute)">(${esc(meta)})</small></p>`}).join("");
+}
+let trk=null,playing=false,raf=0,cur=0,orderG=[],proj=null,selCar=null,activeTab="overview";
+const near=(a,t,age=3000)=>{if(!a||!a.length)return null;let lo=0,hi=a.length-1;while(lo<hi){const m=(lo+hi+1)>>1;a[m].t<=t?lo=m:hi=m-1}return a[lo].t>t+age?null:a[lo]};
+function stop(){playing=false;cancelAnimationFrame(raf);if($("tplay"))$("tplay").textContent="Play"}
+function setupTrack(order){
+  orderG=order;trk=null;selCar=null;stop();
+  const max=Math.max(...laps.map(l=>l.lap_number),1);
+  $("tlap").innerHTML='<option value="all">Full race (overview)</option>'+Array.from({length:max},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join("");
+  $("tlap").value="1";
+  $("tmap").innerHTML="";$("ttab").innerHTML="";$("tevt").innerHTML="";$("tbar").disabled=true;$("tplay").disabled=true;$("tclock").textContent="";
+  $("tinfo").textContent="Pick a lap and load it to replay every car with telemetry, live order, gaps and tyres.";
+}
+async function loadTrack(){
+  const me=token,rawLap=$("tlap").value,isFull=rawLap==="all",lap=isFull?1:+rawLap,key=$("session").value;
+  const lead=orderG.map(n=>laps.find(l=>l.driver_number===n&&l.lap_number===lap&&l.date_start)).find(Boolean);
+  if(!lead){$("tinfo").textContent="No timing data for that lap. Try another lap.";return}
+  let t0=Date.parse(lead.date_start),t1=t0+(lead.lap_duration||100)*1000+8000;
+  if(isFull){
+    const allStarts=laps.filter(l=>l.date_start).map(l=>Date.parse(l.date_start));
+    if(allStarts.length){t0=Math.min(...allStarts);t1=Math.max(...allStarts)+110000}
+  }
+  const iso=t=>new Date(t).toISOString().slice(0,-1);
+  const raw=`&date>=${iso(t0)}&date<${iso(t1)}`;
+  const data={t0,t1,lap,loc:{},car:{},int:{},tyre:{}};
+  stop();$("tload").disabled=true;
+  try{
+    const q={session_key:key};
+    let loc=[],car=[];
+    if(!isFull){
+      $("tinfo").textContent="Loading car positions…";
+      loc=await get("location",q,raw);if(me!==token)return;
+      $("tinfo").textContent="Loading car telemetry…";
+      car=await get("car_data",q,raw);if(me!==token)return;
+    }else{
+      const refN=orderG.find(n=>laps.some(l=>l.driver_number===n&&l.lap_number===2&&l.date_start));
+      const refL=refN&&laps.find(l=>l.driver_number===refN&&l.lap_number===2&&l.date_start);
+      if(refL){
+        const rt0=Date.parse(refL.date_start),rt1=rt0+(refL.lap_duration||100)*1000+2000;
+        $("tinfo").textContent="Loading circuit outline…";
+        loc=await get("location",q,`&driver_number=${refN}&date>=${iso(rt0)}&date<${iso(rt1)}`);if(me!==token)return;
+      }
+    }
+    orderG.forEach(n=>{data.loc[n]=[];data.car[n]=[]});
+    loc.forEach(r=>{(data.loc[r.driver_number]||(data.loc[r.driver_number]=[])).push({t:Date.parse(r.date),x:r.x,y:r.y})});
+    car.forEach(r=>{(data.car[r.driver_number]||(data.car[r.driver_number]=[])).push({t:Date.parse(r.date),s:r.speed,g:r.n_gear,r:r.rpm,th:r.throttle,b:r.brake,d:r.drs})});
+    Object.values(data.loc).concat(Object.values(data.car)).forEach(a=>a.sort((x,y)=>x.t-y.t));
+    $("tinfo").textContent="Loading gaps…";
+    let iv=[];try{iv=await get("intervals",{session_key:key},raw)}catch(e){}
+    iv.forEach(r=>{(data.int[r.driver_number]||(data.int[r.driver_number]=[])).push({t:Date.parse(r.date),g:r.gap_to_leader,i:r.interval})});
+    Object.values(data.int).forEach(a=>a.sort((x,y)=>x.t-y.t));
+  }catch(e){$("tinfo").textContent=e.message;$("tinfo").style.color="var(--soft)";$("tload").disabled=false;return}
+  if(me!==token)return;
+  $("tinfo").style.color="";$("tload").disabled=false;
+  const ref=orderG.find(n=>data.loc[n].length>20);
+  if(!ref&&!isFull){$("tinfo").textContent="No location data for this lap. Try another lap.";return}
+  orderG.forEach(n=>{const s=D.stints.find(x=>x.driver_number===n&&x.lap_start<=lap&&(x.lap_end==null||lap<=x.lap_end));if(s)data.tyre[n]={c:s.compound||"?",age:(s.tyre_age_at_start||0)+lap-s.lap_start}});
+  trk=data;trk.ref=ref;trk.isFull=isFull;if(ref){buildMap(ref);drawHeat();}else{$("tmap").innerHTML='<text x="20" y="40">Full-race position & gap overview (scrub timeline below)</text>';}cur=0;
+  $("tbar").max=t1-t0;$("tbar").value=0;$("tbar").disabled=false;$("tplay").disabled=false;
+  $("tinfo").textContent=`Lap ${lap} replay. Telemetry shows each car's latest reading; order and gaps come from OpenF1's position and interval feeds. Click an event to jump to it, or click a car or table row to follow it.`;
+  buildEvents();draw();
+}
+function buildEvents(){
+  const {t0,t1}=trk,ev=[],inw=d=>{const t=Date.parse(d);return t>=t0&&t<t1?t-t0:null};
+  D.pits.forEach(p=>{const o=inw(p.date);if(o!=null)ev.push([o,`${code(p.driver_number)} pits (${(p.stop_duration??p.pit_duration??0).toFixed?.(1)??"?"} s)`])});
+  D.ov.forEach(p=>{const o=inw(p.date);if(o!=null)ev.push([o,`${code(p.overtaking_driver_number)} passes ${code(p.overtaken_driver_number)} for P${p.position}`])});
+  D.rc.forEach(p=>{const o=inw(p.date);if(o!=null)ev.push([o,p.message])});
+  D.radio.forEach(p=>{const o=inw(p.date);if(o!=null)ev.push([o,`${code(p.driver_number)} team radio`])});
+  ev.sort((a,b)=>a[0]-b[0]);
+  $("tevt").innerHTML=ev.length?ev.map(e=>`<button class="chip" type="button" data-o="${e[0]}">${(e[0]/1000)|0} s: ${esc(e[1])}</button>`).join(""):"<span class=sub>No events recorded during this lap.</span>";
+  $("tevt").querySelectorAll("button").forEach(b=>b.onclick=()=>{cur=+b.dataset.o;draw()});
+}
+function buildMap(ref){
+  const pts=trk.loc[ref].filter(p=>p.x||p.y);
+  const all=Object.values(trk.loc).flat().filter(p=>p.x||p.y);
+  const xs=all.map(p=>p.x),ys=all.map(p=>p.y);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const W=700,H=460,pad=34,k=Math.min((W-2*pad)/(x1-x0||1),(H-2*pad)/(y1-y0||1));
+  const ox=(W-(x1-x0)*k)/2,oy=(H-(y1-y0)*k)/2;
+  proj=p=>[ox+(p.x-x0)*k,H-(oy+(p.y-y0)*k)];
+  const d=pts.map((p,i)=>{const [a,b]=proj(p);return(i?"L":"M")+a.toFixed(1)+" "+b.toFixed(1)}).join("");
+  const [sx,sy]=proj(pts[0]);
+  $("tmap").innerHTML=`<path d="${d}" fill="none" stroke="var(--line)" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="2 6" opacity=".6"/>`+
+    `<g id="heat" style="pointer-events:none"></g><g><circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="5" fill="#fff" stroke="var(--red)" stroke-width="2"/><text x="${(sx+9).toFixed(1)}" y="${(sy-9).toFixed(1)}">Start/finish</text></g>`+
+    `<g id="heatleg" style="pointer-events:none"></g><path id="trail" d="" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`+
+    orderG.map(n=>`<g id="car${n}" data-n="${n}" style="display:none;cursor:pointer"><circle r="7" fill="${col(n)}" stroke="var(--bg)" stroke-width="2"/><text x="11" y="4">${esc(code(n))}</text></g>`).join("")+
+    `<g id="pitghostmark" style="display:none;pointer-events:none"><circle r="7" fill="none" stroke="var(--med)" stroke-width="2.5" stroke-dasharray="3 2"/><text x="11" y="4" style="fill:var(--med)">Rejoin</text></g>`;
+}
+const GEARC=["#888","#6366f1","#3b82f6","#06b6d4","#10b981","#84cc16","#eab308","#f97316","#ef4444"];
+function drawHeat(){
+  const g=$("heat"),lg=$("heatleg");if(!g||!trk)return;
+  const mode=$("mapmode").value,n=selCar??trk.ref;
+  g.innerHTML="";lg.innerHTML="";
+  if(mode==="off"||n==null)return;
+  const pts=(trk.loc[n]||[]).filter(p=>p.x||p.y),car=trk.car[n]||[];
+  if(pts.length<2||!car.length)return;
+  const sp=car.map(c=>c.s).filter(v=>v!=null),lo=Math.min(...sp),hi=Math.max(...sp);
+  const colour=c=>{
+    if(!c)return"var(--line)";
+    if(mode==="speed")return `hsl(${240-240*(c.s-lo)/Math.max(1,hi-lo)},85%,55%)`;
+    if(mode==="gear")return GEARC[c.g]||GEARC[0];
+    return c.b?"var(--soft)":c.th>=98?"var(--inter)":"var(--med)";
+  };
+  let h="";
+  for(let i=1;i<pts.length;i++){const a=proj(pts[i-1]),b=proj(pts[i]);h+=`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${colour(near(car,pts[i].t,1500))}" stroke-width="7" stroke-linecap="round"/>`}
+  g.innerHTML=h;
+  const y=438;let l=`<text x="14" y="${y-30}" style="font-weight:600">${esc(code(n))}${selCar==null?" (first car, click a car to change)":""}</text>`;
+  if(mode==="speed"){for(let i=0;i<20;i++)l+=`<rect x="${14+i*8}" y="${y-6}" width="8" height="10" fill="hsl(${240-240*i/19},85%,55%)"/>`;l+=`<text x="14" y="${y+18}">${Math.round(lo)} km/h</text><text x="174" y="${y+18}" text-anchor="end">${Math.round(hi)} km/h</text>`}
+  else if(mode==="gear"){const gs=[...new Set(car.map(c=>c.g).filter(v=>v))].sort((a,b)=>a-b);gs.forEach((gr,i)=>{l+=`<rect x="${14+i*30}" y="${y-6}" width="26" height="14" fill="${GEARC[gr]||GEARC[0]}"/><text x="${27+i*30}" y="${y+5}" text-anchor="middle" style="stroke:none;fill:#000;font-size:11px">${gr}</text>`})}
+  else{[["var(--inter)","Full throttle"],["var(--soft)","Braking"],["var(--med)","Partial or coasting"]].forEach(([c,t],i)=>{l+=`<rect x="14" y="${y-12+i*16}" width="12" height="10" fill="${c}"/><text x="32" y="${y-3+i*16}">${t}</text>`})}
+  lg.innerHTML=l;
+}
+function selectCar(n){
+  selCar=selCar===n?null:n;
+  const g=selCar!=null&&$("car"+selCar);if(g)g.parentNode.appendChild(g);
+  drawHeat();draw();
+}
+function draw(){
+  if(!trk)return;
+  const t=trk.t0+cur,P=n=>near(posBy[n],t,Infinity);
+  $("tbar").value=cur;$("tclock").textContent=((cur/1000)|0)+" s";
+  $("tmap").classList.toggle("hasSel",selCar!=null);
+  const ord=[...orderG].sort((a,b)=>(P(a)?.p??99)-(P(b)?.p??99));
+  let rows="";
+  ord.forEach(n=>{
+    const g=$("car"+n),l=near(trk.loc[n],t),c=near(trk.car[n],t),p=P(n),iv=near(trk.int[n],t,10000),ty=trk.tyre[n];
+    if(g){g.classList.toggle("sel",n===selCar);if(l&&(l.x||l.y)){const [a,b]=proj(l);g.setAttribute("transform",`translate(${a.toFixed(1)} ${b.toFixed(1)})`);g.style.display=""}else g.style.display="none"}
+    rows+=`<tr data-n="${n}" class="${n===selCar?"selrow":""}" style="cursor:pointer"><td class=pos>${p?p.p:"–"}</td><td><i class=team style="background:${col(n)}"></i>${esc(code(n))}</td>`+
+      `<td class=r>${iv?(p&&p.p===1?"Leader":gapT(iv.g)):"–"}</td><td class=r>${iv?gapT(iv.i):"–"}</td>`+
+      `<td>${ty?`<span class=dot style="background:${TY[ty.c]||"var(--mute)"}"></span>${esc(String(ty.c)[0])} ${ty.age}`:"–"}</td>`+
+      (c?`<td class=r>${c.s}</td><td class=r>${c.g||"N"}</td><td class=r>${c.r}</td><td><span class=bar2><i style="width:${c.th}%"></i></span></td><td class="${c.b?"brk":""}">${c.b?"BRAKE":""}</td><td class="${c.d>=10?"drs":""}">${c.d>=10?"DRS":""}</td>`:`<td class=r colspan=6 style="color:var(--mute)">no data</td>`)+`</tr>`;
+  });
+  const tr=$("trail");
+  if(tr){
+    if(selCar!=null&&trk.loc[selCar]){let d="";for(const q of trk.loc[selCar]){if(q.t>t)break;if(q.x||q.y){const [x,y]=proj(q);d+=(d?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)}}tr.setAttribute("d",d);tr.setAttribute("stroke",col(selCar))}
+    else tr.setAttribute("d","")}
+  const pg=$("pitghostmark");
+  if(pg){
+    if($("pitghost")?.checked&&selCar!=null&&trk.loc[selCar]&&proj){
+      const lossMs=(+$("labloss")?.value||22)*1000;
+      const gl=near(trk.loc[selCar],t-lossMs,10000);
+      if(gl&&(gl.x||gl.y)){const [gx,gy]=proj(gl);pg.setAttribute("transform",`translate(${gx.toFixed(1)} ${gy.toFixed(1)})`);pg.style.display=""}
+      else pg.style.display="none";
+    }else pg.style.display="none";
+  }
+  $("ttab").innerHTML="<tr><th>Pos</th><th>Car</th><th class=r>Gap</th><th class=r>Int</th><th>Tyre, laps</th><th class=r>km/h</th><th class=r>Gear</th><th class=r>RPM</th><th>Throttle</th><th>Brake</th><th>DRS</th></tr>"+rows;
+}
+function tick(ts){
+  if(!playing)return;
+  const dt=ts-(tick.l||ts);tick.l=ts;
+  cur+=dt*+$("tspd").value;
+  if(cur>=trk.t1-trk.t0){cur=trk.t1-trk.t0;stop();draw();return}
+  draw();raf=requestAnimationFrame(tick);
+}
+$("tload").onclick=loadTrack;
+$("mapmode").onchange=()=>drawHeat();
+$("tplay").onclick=()=>{
+  if(!trk)return;
+  if(playing){stop();return}
+  if(cur>=trk.t1-trk.t0)cur=0;
+  playing=true;tick.l=0;$("tplay").textContent="Pause";raf=requestAnimationFrame(tick);
+};
+$("tbar").oninput=e=>{cur=+e.target.value;draw()};
+/* ===== Telemetry (OpenF1 car_data + location) ===== */
+const isoT=t=>new Date(t).toISOString().slice(0,-1);
+let TM=null,tmBusy=false,ctxKey=null;
+function setupTelemetry(order){
+  TM=null;
+  const opts=order.map(n=>`<option value="${n}">${esc(code(n))}</option>`).join("");
+  $("tmA").innerHTML=opts;$("tmB").innerHTML='<option value="">None</option>'+opts;
+  $("tmA").value=order[0]??"";$("tmB").value=order[1]??"";
+  $("rpdrv").innerHTML=opts;$("rpdrv").value=order[0]??"";
+  const max=Math.max(...laps.map(l=>l.lap_number),1);
+  $("tmlap").innerHTML='<option value="best">Fastest lap</option>'+Array.from({length:max},(_,i)=>`<option value="${i+1}">Lap ${i+1}</option>`).join("");
+  $("tminfo").textContent="Pick up to two drivers and a lap to compare their traces around the lap.";
+  }
+async function tmFetch(n,sel,key){
+  const ls=laps.filter(l=>l.driver_number===n&&l.lap_duration&&l.date_start);
+  if(!ls.length)return null;
+  const l=sel==="best"?ls.reduce((a,b)=>b.lap_duration<a.lap_duration?b:a):ls.find(x=>x.lap_number===+sel);
+  if(!l)return null;
+  const t0=Date.parse(l.date_start),dur=l.lap_duration*1000,raw=`&date>=${isoT(t0)}&date<${isoT(t0+dur+300)}`,q={session_key:key,driver_number:n};
+  const car=await get("car_data",q,raw),loc=(await get("location",q,raw)).filter(r=>r.x||r.y);
+  const lt=loc.map(r=>Date.parse(r.date)),cum=[0];
+  for(let i=1;i<loc.length;i++)cum.push(cum[i-1]+Math.hypot(loc[i].x-loc[i-1].x,loc[i].y-loc[i-1].y));
+  const total=cum[cum.length-1]||0;
+  const pts=car.map(r=>{
+    const t=Date.parse(r.date);let f=(t-t0)/dur;
+    if(total>0&&lt.length>1){let lo=0,hi=lt.length-1;while(lo<hi){const m=(lo+hi+1)>>1;lt[m]<=t?lo=m:hi=m-1}f=cum[lo]/total}
+    return{f:Math.min(1,Math.max(0,f)),s:r.speed,th:r.throttle,b:r.brake>0?100:0,g:r.n_gear,r:r.rpm,d:r.drs>=10?1:0}}).sort((a,b)=>a.f-b.f);
+  return{n,lap:l.lap_number,dur:l.lap_duration,pts};
+}
+async function loadTM(){
+  const key=$("session").value,me=token,a=+$("tmA").value,b=$("tmB").value?+$("tmB").value:null,sel=$("tmlap").value;
+  if(!a)return;
+    if($("tmsrc").value==="fastf1")return loadTMFF(a,b,sel);
+  tmBusy=true;$("tmload").disabled=true;$("tminfo").textContent="Loading telemetry…";
+  try{
+    const A=await tmFetch(a,sel,key),B=b&&b!==a?await tmFetch(b,sel,key):null;
+    if(me!==token)return;
+    if(!A||!A.pts.length){TM=null;$("tminfo").textContent="No telemetry for that driver and lap. Try another lap.";return}
+    TM={A,B:B&&B.pts.length?B:null,selection:{a,b,lap:sel,source:"openf1"}};
+    const dl=TM.B?` ${code(A.n)} was ${Math.abs(A.dur-B.dur).toFixed(3)} s ${A.dur<B.dur?"faster":"slower"} than ${code(B.n)}.`:"";
+    $("tminfo").textContent="Distance is shown as a share of the lap, worked out from the car's track positions."+dl;
+    drawTM();
+  }catch(e){$("tminfo").textContent=e.message}
+  finally{tmBusy=false;$("tmload").disabled=false}
+}
+const TMCH=[{k:"s",label:"Speed km/h",h:150,step:50},{k:"th",label:"Throttle %",h:80,lo:0,hi:100},{k:"b",label:"Brake",h:46,lo:0,hi:100,st:1},{k:"g",label:"Gear",h:90,lo:0,hi:8,st:1},{k:"r",label:"RPM",h:90,step:1000},{k:"d",label:"DRS open",h:38,lo:0,hi:1,st:1}];
+function drawTM(){
+  if(!TM)return;
+  const W=900,L=62,R=10,top=30,gap=10,sets=[TM.A,TM.B].filter(Boolean);
+  const same=sets.length>1&&col(sets[0].n)===col(sets[1].n),xx=f=>L+f*(W-L-R);
+  let y=top,g="";
+  sets.forEach((st,i)=>{g+=`<text x="${L+i*320}" y="18" style="fill:${col(st.n)};font-size:15px;font-weight:600">${esc(code(st.n))}, lap ${st.lap}, ${fmtLap(st.dur)}</text>`});
+  (TM.delta?[...TMCH,{k:"dl",label:"Delta s: B vs A",h:70}]:TMCH).filter(ch=>ch.k!=="d"||sets.some(st=>st.pts.some(p=>p.d!=null&&p.d>0))).forEach(ch=>{
+    if(ch.k==="dl"){
+      const dv=TM.delta.v,m=Math.max(0.05,...dv.filter(v=>v!=null).map(Math.abs)),yy=v=>y+ch.h/2-(v/m)*(ch.h/2);
+      g+=`<rect x="${L}" y="${y}" width="${W-L-R}" height="${ch.h}" fill="none" stroke="var(--line)"/><line x1="${L}" x2="${W-R}" y1="${yy(0)}" y2="${yy(0)}" stroke="var(--mute)" stroke-dasharray="3 3"/><text x="${L-6}" y="${y+10}" text-anchor="end">+${m.toFixed(2)}</text><text x="${L-6}" y="${y+ch.h}" text-anchor="end">-${m.toFixed(2)}</text><text x="${L+6}" y="${y+14}" style="font-weight:600">${ch.label}</text>`;
+      let d="";TM.delta.f.forEach((f,i)=>{if(dv[i]==null)return;d+=(d?"L":"M")+xx(f).toFixed(1)+" "+yy(dv[i]).toFixed(1)});
+      g+=`<path d="${d}" fill="none" stroke="${col(sets[1].n)}" stroke-width="1.8"/>`;
+      y+=ch.h+gap;return;
+    }
+    const vals=sets.flatMap(st=>st.pts.map(p=>p[ch.k]).filter(v=>v!=null));
+    let lo=ch.lo,hi=ch.hi;
+    if(lo==null){lo=Math.floor(Math.min(...vals)/ch.step)*ch.step;hi=Math.ceil(Math.max(...vals)/ch.step)*ch.step;if(hi<=lo)hi=lo+ch.step}
+    const yy=v=>y+ch.h-(v-lo)/(hi-lo)*ch.h;
+    g+=`<rect x="${L}" y="${y}" width="${W-L-R}" height="${ch.h}" fill="none" stroke="var(--line)"/><text x="${L-6}" y="${y+10}" text-anchor="end">${hi}</text><text x="${L-6}" y="${y+ch.h}" text-anchor="end">${lo}</text><text x="${L+6}" y="${y+14}" style="font-weight:600">${ch.label}</text>`;
+    sets.forEach((st,i)=>{
+      let d="",py=0;
+      st.pts.forEach((p,j)=>{if(p[ch.k]==null)return;const px=xx(p.f).toFixed(1),qy=yy(p[ch.k]).toFixed(1);d+=j?(ch.st?`L${px} ${py}L${px} ${qy}`:`L${px} ${qy}`):`M${px} ${qy}`;py=qy});
+      g+=`<path d="${d}" fill="none" stroke="${col(st.n)}" stroke-width="1.8" stroke-linejoin="round"${same&&i===1?' stroke-dasharray="6 4"':""}/>`;
+    });
+    y+=ch.h+gap;
+  });
+  const bot=y-gap;
+  (TM.corners||[]).forEach(c=>{const f=c.d/TM.len;g+=`<line x1="${xx(f)}" x2="${xx(f)}" y1="${top}" y2="${bot}" stroke="var(--mute)" opacity=".25" stroke-dasharray="2 4"/><text x="${xx(f)}" y="${top-3}" text-anchor="middle" style="font-size:10px">${c.n}${esc(c.l||"")}</text>`});
+  for(let f=0;f<=1.000001;f+=.25)g+=`<text x="${xx(f)}" y="${bot+16}" text-anchor="middle">${TM.len?Math.round(f*TM.len)+" m":Math.round(f*100)+"%"}</text>`;
+  g+=`<line id="tmx" x1="0" x2="0" y1="${top}" y2="${bot}" stroke="var(--text)" opacity=".55" style="display:none"/>`;
+  TM.geom={L,R,W};
+  $("tmchart").setAttribute("viewBox",`0 0 ${W} ${bot+24}`);$("tmchart").innerHTML=g;
+  const stt=st=>{const p=st.pts,n=p.length,c=f=>p.filter(f).length;let sh=0;for(let i=1;i<n;i++)if(p[i].g!==p[i-1].g)sh++;
+    return[fmtLap(st.dur),Math.max(...p.map(x=>x.s)),Math.min(...p.map(x=>x.s)),Math.round(p.reduce((a,x)=>a+x.s,0)/n),Math.round(c(x=>x.th>=98)/n*100)+"%",Math.round(c(x=>x.b>0)/n*100)+"%",Math.round(c(x=>x.d)/n*100)+"%",Math.max(...p.map(x=>x.r)),sh]};
+  const names=["Lap time","Top speed km/h","Slowest point km/h","Average km/h","Full throttle","Braking","DRS open","Peak RPM","Gear changes"],S=sets.map(stt);
+  $("tmstats").innerHTML="<tr><th>Summary</th>"+sets.map(st=>`<th class=r style="color:${col(st.n)}">${esc(code(st.n))}</th>`).join("")+"</tr>"+names.map((nm,i)=>`<tr><td>${nm}</td>${S.map(v=>`<td class=r>${v[i]}</td>`).join("")}</tr>`).join("");
+  readTM((zoom[0]+zoom[1])/2,false);
+  const domSvg=$("tmdom");
+  if(domSvg){
+    if(TM.dominance&&TM.dominance.length&&TM.B){
+      const allPts=TM.dominance.flatMap(s=>s.coords);
+      const xs=allPts.map(p=>p[0]),ys=allPts.map(p=>p[1]);
+      const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+      const k=Math.min(320/(x1-x0||1),200/(y1-y0||1));
+      const ox=(360-(x1-x0)*k)/2,oy=(240-(y1-y0)*k)/2;
+      const px=p=>[ox+(p[0]-x0)*k,240-(oy+(p[1]-y0)*k)];
+      domSvg.style.display="";
+      domSvg.innerHTML=TM.dominance.map(seg=>{
+        const d=seg.coords.map((p,i)=>{const [x,y]=px(p);return(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)}).join("");
+        const c=seg.winner==="A"?col(TM.A.n):col(TM.B.n);
+        return `<path d="${d}" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"><title>Segment ${seg.seg}: ${seg.winner==="A"?code(TM.A.n):code(TM.B.n)} +${seg.diff}s</title></path>`;
+      }).join("")+`<text x="12" y="18" style="font-weight:600">Track dominance</text>`;
+    }else{domSvg.style.display="none";domSvg.innerHTML=""}
+  }
+  const cTab=$("tmcorners");
+  if(cTab){
+    if(TM.cornerStats&&TM.cornerStats[0]?.length){
+      const cA=TM.cornerStats[0],cB=TM.cornerStats[1]||[];
+      cTab.innerHTML=`<tr><th>Turn</th><th class=r>${esc(code(TM.A.n))} Apex</th>${TM.B?`<th class=r>${esc(code(TM.B.n))} Apex</th>`:""}<th class=r>Entry</th><th class=r>Exit</th><th class=r>Brake</th></tr>`+
+        cA.map((c,idx)=>{
+          const b=cB[idx]||{};
+          return `<tr><td>T${c.n}${esc(c.l)}</td><td class=r>${c.apex??"–"}</td>${TM.B?`<td class=r>${b.apex??"–"}</td>`:""}<td class=r>${c.entry??"–"}</td><td class=r>${c.exit??"–"}</td><td class=r>${c.brake_m?c.brake_m+"m":"–"}</td></tr>`;
+        }).join("");
+    }else cTab.innerHTML="";
+  }
+}
+function readTM(f,show=true){
+  if(!TM)return;
+  const sets=[TM.A,TM.B].filter(Boolean),at=st=>{const a=st.pts;let lo=0,hi=a.length-1;while(lo<hi){const m=(lo+hi+1)>>1;a[m].f<=f?lo=m:hi=m-1}return a[lo]};
+  const v=sets.map(at);
+  const rows=[["Speed km/h",p=>p.s],["Throttle %",p=>p.th],["Brake",p=>p.b?"On":"Off"],["Gear",p=>p.g||"N"],["RPM",p=>p.r],["DRS",p=>p.d?"Open":"Closed"]];
+  const drsAvailable=sets.some(st=>st.pts.some(p=>p.d!=null&&p.d>0));
+  $("tmread").innerHTML=`<tr><th>At ${TM.len?Math.round(f*TM.len)+" m":(f*100).toFixed(0)+"% of the lap"}</th>`+sets.map(st=>`<th class=r style="color:${col(st.n)}">${esc(code(st.n))}</th>`).join("")+"</tr>"+rows.map(([nm,fn])=>`<tr${nm==="DRS"&&!drsAvailable?' style="opacity:.4"':""}><td>${nm}${nm==="DRS"&&!drsAvailable?" (unavailable)":""}</td>${v.map(p=>`<td class=r>${fn(p)}</td>`).join("")}</tr>`).join("")+(v.length>1?`<tr><td>Speed difference</td><td class=r colspan=2>${v[0].s-v[1].s>0?"+":""}${v[0].s-v[1].s} km/h</td></tr>`:"");
+  if(TM.delta){const df=TM.delta.f;let lo=0,hi=df.length-1;while(lo<hi){const m=(lo+hi+1)>>1;df[m]<=f?lo=m:hi=m-1}const dv=TM.delta.v[lo];if(dv!=null)$("tmread").insertAdjacentHTML("beforeend",`<tr><td>Delta, B vs A</td><td class=r colspan=2>${dv>0?"+":""}${dv.toFixed(3)} s</td></tr>`)}
+  const ln=$("tmx");if(ln){ln.style.display=show?"":"none";const x=TM.geom.L+f*(TM.geom.W-TM.geom.L-TM.geom.R);ln.setAttribute("x1",x);ln.setAttribute("x2",x)}
+}
+$("tmchart").onmousemove=e=>{
+  if(!TM)return;const svg=$("tmchart"),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+  const p=pt.matrixTransform(svg.getScreenCTM().inverse()),{L,W,R}=TM.geom;
+  readTM(Math.min(1,Math.max(0,(p.x-L)/(W-L-R))));
+};
+$("tmchart").onmouseleave=()=>{const ln=$("tmx");if(ln)ln.style.display="none"};
+$("tmload").onclick=loadTM;
+function autoTM(){if(activeTab==="telemetry"&&D.done&&!TM&&!tmBusy&&$("tmA").value&&$("tmsrc").value==="openf1")loadTM()}
+/* ===== Context: Open-Meteo, Jolpica-F1, Wikipedia ===== */
+const JB="https://api.jolpi.ca/ergast/f1/";
+let jq=Promise.resolve();
+async function jfetch(path){
+  let err;
+  for(let i=0;i<3;i++){
+    try{const r=await fetch(JB+path);if(r.status===429){err=new Error("rate limited (429)");await sleep(1500*(i+1));continue}if(!r.ok)throw new Error("HTTP "+r.status);return (await r.json()).MRData}
+    catch(e){err=e;break}
+  }
+  try{const r=await fetch(ffBase()+"/api/jolpica/"+path);if(r.ok)return (await r.json()).MRData}catch(e){}
+  throw new Error(err instanceof TypeError?"network or browser block":(err?.message||"failed"));
+}
+const jget=path=>{const p=jq.then(async()=>{await sleep(300);return jfetch(path)});jq=p.catch(()=>{});return p};
+const JC={circuits:null,hist:{},drivers:{},prof:{}};
+const nrm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+function autoCtx(){if(activeTab==="context"&&D.done&&ctxKey!==$("session").value)loadContext()}
+function loadContext(){
+  const m=MEET.find(x=>x.meeting_key==$("meeting").value);if(!m)return;
+  ctxKey=$("session").value;
+  $("ctxdrv").innerHTML=orderG.map(n=>`<option value="${n}">${esc(drivers[n]?.full_name||code(n))}</option>`).join("");
+  $("ctxdrv").onchange=e=>loadProfile(+e.target.value);
+  loadWeather(m);loadHistory(m);
+  if(orderG.length)loadProfile(orderG[0]);
+}
+async function loadWeather(m){
+  const msg=$("ctxwxmsg"),me=ctxKey;msg.textContent="Finding the circuit…";
+  try{
+    let geo=null,first=null;
+    for(const name of [m.location,m.circuit_short_name,(m.meeting_name||"").replace(/\s*grand prix/i,""),m.country_name]){
+      if(!name)continue;
+      const res=(await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=10&language=en`)).json()).results||[];
+      first=first||res[0]||null;
+      geo=res.find(x=>{const a=nrm(x.country),b=nrm(m.country_name);return a&&b&&(a===b||a.includes(b)||b.includes(a))})||null;
+      if(geo)break;
+    }
+    geo=geo||first;
+    if(!geo){msg.textContent="Couldn't find this circuit's coordinates.";return}
+    const j=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${geo.latitude}&longitude=${geo.longitude}&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m,cloud_cover,pressure_msl&hourly=temperature_2m,precipitation_probability&past_days=1&forecast_days=3&timezone=auto&wind_speed_unit=ms`)).json();
+    if(me!==ctxKey)return;
+    const c=j.current;
+    msg.textContent=`${geo.name}, ${geo.country}. Reading at ${c.time.replace("T"," ")} local time.`;
+    $("ctxwxcards").innerHTML=[["Temperature",c.temperature_2m+"°C"],["Humidity",c.relative_humidity_2m+"%"],["Wind",c.wind_speed_10m+" m/s, "+c.wind_direction_10m+"°"],["Cloud cover",c.cloud_cover+"%"],["Rain now",c.precipitation+" mm"],["Pressure",Math.round(c.pressure_msl)+" hPa"]].map(x=>`<div><small>${x[0]}</small><span class=num>${x[1]}</span></div>`).join("");
+    lines($("ctxtemp"),700,150,[{c:"var(--soft)",label:"Temperature °C",v:j.hourly.temperature_2m}]);
+    lines($("ctxrain"),700,150,[{c:"var(--wet)",label:"Rain chance %",v:j.hourly.precipitation_probability}]);
+  }catch(e){msg.textContent="Couldn't load weather from Open-Meteo. Check your connection."}
+}
+async function loadHistory(m){
+  const msg=$("ctxhmsg"),tb=$("ctxhist"),me=ctxKey;msg.textContent="Matching the circuit…";
+  try{
+    if(!JC.circuits){let all=[],off=0,total=1;while(off<total){const d=await jget(`circuits.json?limit=100&offset=${off}`);total=+d.total;all=all.concat(d.CircuitTable.Circuits);off+=100}JC.circuits=all}
+    const loc=nrm(m.location),sn=nrm(m.circuit_short_name),cn=nrm(m.country_name);
+    const c=JC.circuits.find(x=>nrm(x.Location.locality)===loc)||JC.circuits.find(x=>sn&&nrm(x.circuitName).includes(sn))||JC.circuits.find(x=>loc&&(nrm(x.circuitName).includes(loc)||nrm(x.Location.locality).includes(loc)))||JC.circuits.find(x=>nrm(x.Location.country)===cn);
+    if(!c){msg.textContent="Couldn't match this circuit in Jolpica-F1.";return}
+    let races=JC.hist[c.circuitId];
+    if(!races){races=JC.hist[c.circuitId]=(await jget(`circuits/${c.circuitId}/results/1.json?limit=100`)).RaceTable.Races}
+    if(me!==ctxKey)return;
+    const tally=(f)=>{const t={};races.forEach(r=>{const k=f(r.Results[0]);t[k]=(t[k]||0)+1});return Object.entries(t).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${k} ${v}`).join(", ")};
+    msg.textContent=`${c.circuitName}, ${c.Location.locality}, ${c.Location.country}. ${races.length} Grands Prix on record. Most wins: ${tally(r=>r.Driver.familyName)}. Top teams: ${tally(r=>r.Constructor.name)}.`;
+    tb.innerHTML="<tr><th>Year</th><th>Winner</th><th>Team</th><th class=r>Time</th></tr>"+races.slice().reverse().map(r=>{const x=r.Results[0];return `<tr><td>${r.season}</td><td>${esc(x.Driver.givenName+" "+x.Driver.familyName)}</td><td>${esc(x.Constructor.name)}</td><td class=r>${esc(x.Time?x.Time.time:"–")}</td></tr>`}).join("");
+  }catch(e){msg.textContent="Couldn't load race history from Jolpica-F1 ("+e.message+"). Running fastf1_server.py lets the dashboard route around this."}
+}
+let profTok=0;
+async function loadProfile(n){
+  const me=++profTok,box=$("ctxprof"),d=drivers[n];if(!d)return;
+  box.innerHTML="<p class=sub>Loading profile…</p>";
+  try{
+    const yr=$("year").value;
+    let list=JC.drivers[yr];if(!list)list=JC.drivers[yr]=(await jget(`${yr}/drivers.json?limit=100`)).DriverTable.Drivers;
+    const dr=list.find(x=>x.code===d.name_acronym)||list.find(x=>+x.permanentNumber===n)||list.find(x=>nrm(x.familyName)===nrm(d.last_name));
+    if(me!==profTok)return;
+    if(!dr){box.innerHTML="<p class=sub>Couldn't match this driver in Jolpica-F1.</p>";return}
+    const wt=(dr.url||"").split("/wiki/")[1];
+    const w=wt?await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(decodeURIComponent(wt))}`).then(r=>r.ok?r.json():null).catch(()=>null):null;
+    let ex=w?.extract||"";if(ex.length>420){ex=ex.slice(0,420);ex=ex.slice(0,ex.lastIndexOf(". ")+1)||ex}
+    const card=st=>{
+      const cells=st?[["Races",st.races],["Wins",st.wins],["Podiums",st.pod],["Poles",st.poles],["Titles",st.titles],["Seasons",st.seasons]]:[];
+      return `<div class="prof"><img src="${esc(w?.thumbnail?.source||d.headshot_url||"")}" alt="${esc(dr.givenName+" "+dr.familyName)}"><div><div class="num" style="font-size:24px">${esc(dr.givenName+" "+dr.familyName)} <small>#${esc(dr.permanentNumber||n)}</small></div><div class="sub">${esc(dr.nationality||"")}, born ${esc(dr.dateOfBirth||"")}</div><div style="margin-top:4px">${teamLogo(d.team_name,d.team_colour)}${esc(d.team_name||"")}</div><p>${esc(w?.description||"")}</p></div></div><p style="font-size:14px;margin:0 0 8px">${esc(ex)} ${w?.content_urls?`<a href="${esc(w.content_urls.desktop.page)}" target="_blank" rel="noopener">Wikipedia</a>`:""}</p>`+(st?`<div class="wx">${cells.map(c=>`<div><small>${c[0]}</small><span class=num>${c[1]??"–"}</span></div>`).join("")}</div>`:`<p class=sub>Loading career totals…</p>`);
+    };
+    box.innerHTML=card(JC.prof[dr.driverId]||null);
+    if(!JC.prof[dr.driverId]){
+      const id=dr.driverId,tot=async p=>{try{return +(await jget(p+"?limit=1")).total}catch(e){return null}};
+      const st={races:await tot(`drivers/${id}/results.json`),wins:await tot(`drivers/${id}/results/1.json`)};
+      const p2=await tot(`drivers/${id}/results/2.json`),p3=await tot(`drivers/${id}/results/3.json`);
+      st.pod=[st.wins,p2,p3].every(v=>v!=null)?st.wins+p2+p3:null;
+      st.poles=await tot(`drivers/${id}/qualifying/1.json`);st.titles=await tot(`drivers/${id}/driverStandings/1.json`);st.seasons=await tot(`drivers/${id}/seasons.json`);
+      JC.prof[id]=st;
+      if(me!==profTok)return;
+      box.innerHTML=card(st);
+    }
+  }catch(e){if(me===profTok)box.innerHTML="<p class=sub>Couldn't load this profile ("+e.message+"). Running fastf1_server.py lets the dashboard route around this.</p>"}
+}
+
+/* ===== FastF1 (via the local fastf1_server.py) ===== */
+const ffBase=()=>($("ffurl").value||((location.protocol==="http:"||location.protocol==="https:")?location.origin:"http://localhost:5000")).trim().replace(/\/+$/,"");
+const ffParams=()=>{const m=MEET.find(x=>x.meeting_key==$("meeting").value),s=SESS.find(x=>x.session_key==$("session").value);return{year:$("year").value,gp:m?m.meeting_name:"",session:s?s.session_name:""}};
+async function ffGet(path,params,onWait){
+  const t0=Date.now(),me=token;
+  for(;;){
+    let r;
+    try{r=await fetch(ffBase()+path+"?"+new URLSearchParams(params))}
+    catch(e){ffCheck();throw new Error("Couldn't reach the FastF1 server at "+ffBase()+". Start it with: python fastf1_server.py")}
+    if(r.status===202){  // the server is still loading the session in the background
+      if(Date.now()-t0>20*60000)throw new Error("FastF1 is taking too long. Check the server window for errors.");
+      if(onWait)onWait(Math.round((Date.now()-t0)/1000));
+      await sleep(2500);
+      if(me!==token)throw STALE;
+      continue;
+    }
+    if(!r.ok){let m="";try{m=(await r.json()).error}catch(e){}throw new Error(m||"FastF1 server returned "+r.status)}
+    return r.json();
+  }
+}
+const ffWait=(el,what)=>s=>{$(el).textContent=`FastF1 is loading ${what} on the server (${Math.floor(s/60)} min ${s%60} s so far). Progress shows in the server window.`};
+async function ffCheck(){
+  const dot=$("ffdot");
+  try{const j=await (await fetch(ffBase()+"/api/health")).json();dot.className="on";dot.title="FastF1 "+j.fastf1+" connected"}
+  catch(e){dot.className="off";dot.title="FastF1 server not reachable. Run: python fastf1_server.py"}
+}
+async function loadTMFF(a,b,sel){
+  const me=token;tmBusy=true;$("tmload").disabled=true;
+  $("tminfo").textContent="Loading from FastF1. The first load of a session can take a minute…";
+  try{
+    const drv=[code(a)];if(b&&b!==a)drv.push(code(b));
+    const j=await ffGet("/api/telemetry",{...ffParams(),drivers:drv.join(","),lap:sel==="best"?"fastest":sel},ffWait("tminfo","this session's telemetry, which can take several minutes the first time"));
+    if(me!==token)return;
+    const len=Math.max(...j.drivers[0].distance.filter(v=>v!=null));
+    const conv=(dv,n)=>({n,lap:dv.lap,dur:dv.time,pts:dv.distance.map((d,i)=>({f:Math.min(1,Math.max(0,d/len)),s:dv.speed[i],th:dv.throttle[i],b:dv.brake[i],g:dv.gear[i],r:dv.rpm[i],d:dv.drs[i]>=10?1:0})).filter(p=>p.s!=null&&p.f!=null)});
+    const A=conv(j.drivers[0],a),B=j.drivers[1]?conv(j.drivers[1],b):null;
+    TM={A,B,len,corners:(j.corners||[]).filter(c=>c.d!=null),cornerStats:j.corner_stats||[],dominance:j.dominance||[],delta:j.delta?{f:j.delta.distance.map(d=>d==null?null:Math.min(1,Math.max(0,d/len))),v:j.delta.value}:null,selection:{a,b,lap:sel,source:"fastf1"}};
+    const dl=B&&A.dur&&B.dur?` ${code(A.n)} was ${Math.abs(A.dur-B.dur).toFixed(3)} s ${A.dur<B.dur?"faster":"slower"} than ${code(B.n)}.`:"";
+    $("tminfo").textContent=`True distance from FastF1, with corner numbers.${dl}`;
+    drawTM();ffCheck();
+  }catch(e){if(e===STALE)return;TM=null;$("tminfo").textContent=e.message}
+  finally{tmBusy=false;$("tmload").disabled=false}
+}
+$("tmsrc").onchange=()=>{TM=null;["tmchart","tmstats","tmread"].forEach(i=>$(i).innerHTML="");$("tminfo").textContent=$("tmsrc").value==="fastf1"?"FastF1 needs fastf1_server.py running. Click Compare.":"";autoTM()};
+
+let FFL=null;
+async function loadRP(){
+  $("rpload").disabled=true;$("rpinfo").textContent="Asking the FastF1 server…";
+  try{FFL=await ffGet("/api/laps",ffParams(),ffWait("rpinfo","this session's laps"));ffCheck();$("rpinfo").textContent=`${FFL.event}, ${FFL.session}. Wear is the slope of lap time against tyre age and isn't corrected for fuel burn, so real wear is a little higher.`;drawRP()}
+  catch(e){if(e===STALE)return;$("rpinfo").textContent=e.message}
+  finally{$("rpload").disabled=false}
+}
+function ofLaps(){
+  if(!laps.length||!D.stints)return null;
+  const pitIn=new Set((D.pits||[]).map(p=>p.driver_number+":"+p.lap_number));
+  const stintOf=(n,lap)=>D.stints.find(s=>s.driver_number===n&&s.lap_start<=lap&&(s.lap_end==null||lap<=s.lap_end));
+  const rows=laps.filter(l=>l.lap_duration!=null).map(l=>{
+    const n=l.driver_number,st=stintOf(n,l.lap_number);
+    return{n,d:code(n),lap:l.lap_number,t:l.lap_duration,c:st?st.compound:null,age:st?(st.tyre_age_at_start||0)+l.lap_number-st.lap_start:null,stint:st?st.stint_number:null,flag:l.lap_number===1||!!l.is_pit_out_lap||pitIn.has(n+":"+l.lap_number)};
+  });
+  const by={},med={};
+  rows.forEach(r=>{if(!r.flag)(by[r.n]||(by[r.n]=[])).push(r.t)});
+  Object.keys(by).forEach(n=>{const a=by[n].sort((x,y)=>x-y);med[n]=a[a.length>>1]});
+  rows.forEach(r=>{r.acc=!r.flag&&med[r.n]!=null&&r.t<=med[r.n]*1.07});
+  return rows;
+}
+function syncRP(){
+  const ff=$("rpsrc").value==="fastf1";$("rpload").hidden=!ff;
+  if(!ff)$("rpinfo").textContent="Lap times and tyre stints from OpenF1. Clean laps drop lap 1, in and out laps, and laps over 107% of the driver's median, which mostly removes safety car laps. Wear isn't corrected for fuel burn.";
+  else if(!FFL)$("rpinfo").textContent="Needs fastf1_server.py running. Click Load race pace. The first load of a session can take several minutes.";
+}
+function drawRP(){
+  const ff=$("rpsrc").value==="fastf1";
+  if(ff&&!FFL){$("rpchart").innerHTML="";$("rpstints").innerHTML="";return}
+  const src=ff?FFL.laps:ofLaps();
+  if(!src)return;
+  const dc=code(+$("rpdrv").value),xk=$("rpx").value==="age"?"age":"lap",clean=$("rpclean").checked;
+  const all=src.filter(l=>l.d===dc&&l.t!=null&&l[xk]!=null),rows=clean?all.filter(l=>l.acc):all;
+  if(!rows.length){$("rpchart").innerHTML=`<text x="20" y="40">No ${clean?"clean ":""}laps for ${esc(dc)}.</text>`;$("rpstints").innerHTML="";return}
+  const W=900,H=460,L=66,R=14,T=16,B=34,ts=rows.map(l=>l.t).sort((a,b)=>a-b),med=ts[ts.length>>1],lo=ts[0],hi=Math.min(ts[ts.length-1],med*1.1);
+  const xs=rows.map(l=>l[xk]),x0=Math.min(...xs),x1=Math.max(...xs);
+  const X=v=>L+(v-x0)/Math.max(1,x1-x0)*(W-L-R),Y=v=>T+(Math.min(v,hi)-lo)/(hi-lo||1)*(H-T-B),cc=c=>TY[c]||"var(--mute)";
+  let g="";
+  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,yy=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-6}" y="${yy+4}" text-anchor="end">${fmtLap(v)}</text>`}
+  const step=Math.max(1,Math.round((x1-x0)/10));for(let v=x0;v<=x1;v+=step)g+=`<text x="${X(v)}" y="${H-10}" text-anchor="middle">${v}</text>`;
+  g+=`<text x="${W-R}" y="${H-10}" text-anchor="end">${xk==="age"?"Tyre age (laps)":"Lap"}</text>`;
+  const by={};rows.forEach(l=>{(by[l.stint??0]||(by[l.stint??0]=[])).push(l)});
+  const tb=[];
+  Object.keys(by).sort((a,b)=>a-b).forEach(k=>{
+    const st=by[k].sort((a,b)=>a[xk]-b[xk]),c=st[0].c;
+    g+=`<path d="${st.map((l,i)=>(i?"L":"M")+X(l[xk]).toFixed(1)+" "+Y(l.t).toFixed(1)).join("")}" fill="none" stroke="${cc(c)}" stroke-width="1.5" opacity=".7"/>`;
+    st.forEach(l=>{g+=`<circle cx="${X(l[xk]).toFixed(1)}" cy="${Y(l.t).toFixed(1)}" r="4" fill="${cc(c)}" stroke="var(--bg)" stroke-width="1"><title>Lap ${l.lap}, ${fmtLap(l.t)}, ${esc(c||"?")}, tyre age ${l.age??"?"}</title></circle>`});
+    const n=st.length,sx=st.reduce((a,l)=>a+l[xk],0),sy=st.reduce((a,l)=>a+l.t,0),sxy=st.reduce((a,l)=>a+l[xk]*l.t,0),sxx=st.reduce((a,l)=>a+l[xk]*l[xk],0),den=n*sxx-sx*sx;
+    const slope=n>=4&&den?(n*sxy-sx*sy)/den:null;
+    tb.push(`<tr><td>${k}</td><td><span class=dot style="background:${cc(c)}"></span>${esc(c||"?")}</td><td class=r>${n}</td><td class=r>${fmtLap(sy/n)}</td><td class=r>${fmtLap(Math.min(...st.map(l=>l.t)))}</td><td class=r>${slope==null?"–":(slope>0?"+":"")+slope.toFixed(3)+" s/lap"}</td></tr>`);
+  });
+  $("rpchart").innerHTML=g;
+  $("rpstints").innerHTML="<tr><th>Stint</th><th>Tyre</th><th class=r>Laps</th><th class=r>Average</th><th class=r>Best</th><th class=r>Wear</th></tr>"+tb.join("");
+}
+$("rpload").onclick=loadRP;["rpdrv","rpx","rpclean"].forEach(i=>$(i).onchange=drawRP);
+$("rpsrc").onchange=()=>{syncRP();drawRP()};
+
+/* ===== Strategy lab (OpenF1 laps, positions, stints, pit stops, race control) ===== */
+let LAB=null,labPick=new Set();
+function scPeriods(maxLap){
+  const out=[];let open=null;
+  (D.rc||[]).slice().sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)).forEach(m=>{
+    const msg=String(m.message||"").toUpperCase();
+    if(!(m.category==="SafetyCar"||msg.includes("SAFETY CAR")))return;
+    const vsc=msg.includes("VIRTUAL"),lap=m.lap_number??(lapAt(orderG[0]??Object.keys(lapsBy)[0],m.date)||1);
+    if(msg.includes("DEPLOYED")){if(!open)open={type:vsc?"VSC":"SC",from:lap}}
+    else if(msg.includes("IN THIS LAP")||msg.includes("ENDING")||msg.includes("ENDED")){if(open){open.to=Math.max(open.from,lap);out.push(open);open=null}}
+  });
+  if(open){open.to=maxLap;out.push(open)}
+  return out;
+}
+function buildLab(){
+  if(!laps.length||!D.pos||!D.pos.length)return null;
+  const st={};laps.forEach(l=>{if(l.date_start&&l.lap_number!=null)(st[l.driver_number]||(st[l.driver_number]={}))[l.lap_number]=Date.parse(l.date_start)});
+  const ns=Object.keys(st).map(Number),maxLap=Math.max(...laps.map(l=>l.lap_number)),pos={},gap={};
+  ns.forEach(n=>{pos[n]={};gap[n]={}});
+  for(let L=1;L<=maxLap;L++){
+    const ts=ns.map(n=>st[n][L]).filter(v=>v!=null);if(!ts.length)continue;
+    const t0=Math.min(...ts);
+    ns.forEach(n=>{const t=st[n][L];if(t==null)return;const p=near(posBy[n],t,Infinity);if(p)pos[n][L]=p.p;gap[n][L]=(t-t0)/1000});
+  }
+  return{st,ns,maxLap,pos,gap,sc:scPeriods(maxLap)};
+}
+function initLab(){
+  const order=orderG.length?orderG.filter(n=>LAB.ns.includes(n)):LAB.ns;
+  labPick=new Set(order.slice(0,3));
+  $("labchips").innerHTML=order.map(n=>`<button class="chip" type="button" style="--c:${col(n)}" data-n="${n}" aria-pressed="${labPick.has(n)}">${esc(code(n))}</button>`).join("");
+  $("labchips").querySelectorAll("button").forEach(b=>b.onclick=()=>{const n=+b.dataset.n;labPick.has(n)?labPick.delete(n):labPick.add(n);b.setAttribute("aria-pressed",labPick.has(n));drawLabChart()});
+  $("lablap").innerHTML=Array.from({length:LAB.maxLap},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join("");
+  $("lablap").value=Math.max(2,Math.round(LAB.maxLap/2));
+}
+function renderLab(){
+  if(!D.done)return;
+  if(!LAB){
+    LAB=buildLab();
+    if(!LAB){$("labchart").innerHTML='<text x="20" y="40">No lap or position data for this session.</text>';return}
+    initLab();
+  }
+  drawLabChart();drawLabTyre();drawLabSC();
+}
+function drawLabChart(){
+  if(!LAB)return;
+  const mode=$("labmode").value,W=900,H=340,L0=48,R0=34,T0=16,B0=26,{ns,maxLap,pos,gap,sc}=LAB;
+  const X=l=>L0+(l-1)/Math.max(1,maxLap-1)*(W-L0-R0);
+  const nPos=Math.max(1,...ns.flatMap(n=>Object.values(pos[n]))),gmax=Math.min(150,Math.max(1,...ns.flatMap(n=>Object.values(gap[n]))));
+  const Y=v=>mode==="pos"?T0+(v-1)/Math.max(1,nPos-1)*(H-T0-B0):T0+Math.min(v,gmax)/gmax*(H-T0-B0);
+  let g="";
+  sc.forEach(p=>{const x0=X(Math.max(1,p.from-.5)),x1=X(Math.min(maxLap,p.to+.5));g+=`<rect x="${x0}" y="${T0}" width="${Math.max(2,x1-x0)}" height="${H-T0-B0}" fill="${p.type==="VSC"?"var(--wet)":"var(--med)"}" opacity=".2"/><text x="${x0+3}" y="${T0+11}" style="font-size:11px">${p.type}</text>`});
+  if(mode==="pos"){[1,5,10,15,20].filter(v=>v<=nPos).forEach(v=>{g+=`<line x1="${L0}" x2="${W-R0}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L0-6}" y="${Y(v)+4}" text-anchor="end">P${v}</text>`})}
+  else{for(let i=0;i<=4;i++){const v=gmax*i/4;g+=`<line x1="${L0}" x2="${W-R0}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L0-6}" y="${Y(v)+4}" text-anchor="end">${Math.round(v)} s</text>`}}
+  for(let l=1;l<=maxLap;l+=Math.max(1,Math.round(maxLap/12)))g+=`<text x="${X(l)}" y="${H-8}" text-anchor="middle">${l}</text>`;
+  const val=(n,l)=>mode==="pos"?pos[n][l]:gap[n][l];
+  const line=n=>{const ls=Object.keys(pos[n]).map(Number).sort((a,b)=>a-b).filter(l=>val(n,l)!=null);return ls.length?{ls,d:ls.map((l,i)=>(i?"L":"M")+X(l).toFixed(1)+" "+Y(val(n,l)).toFixed(1)).join("")}:null};
+  ns.filter(n=>!labPick.has(n)).forEach(n=>{const o=line(n);if(o)g+=`<path d="${o.d}" fill="none" stroke="${col(n)}" stroke-width="1" opacity=".3"/>`});
+  ns.filter(n=>labPick.has(n)).forEach(n=>{const o=line(n);if(!o)return;const e=o.ls[o.ls.length-1];g+=`<path d="${o.d}" fill="none" stroke="${col(n)}" stroke-width="2.6" stroke-linejoin="round"/><text x="${X(e)+4}" y="${Y(val(n,e))+4}" style="fill:${col(n)};font-weight:600">${esc(code(n))}</text>`});
+  $("labchart").innerHTML=g;
+}
+function drawLabTyre(){
+  if(!LAB)return;
+  const Lp=+$("lablap").value,loss=+$("labloss").value||22,rows=ofLaps()||[];
+  const lane=(D.pits||[]).map(p=>p.lane_duration).filter(v=>v!=null).sort((a,b)=>a-b),medLane=lane.length?lane[lane.length>>1]:null;
+  $("labnote").textContent=`Using a ${loss} s pit loss.`+(medLane!=null?` Median pit lane time in this race: ${medLane.toFixed(1)} s.`:"");
+  const stintOf=(n,lap)=>(D.stints||[]).find(s=>s.driver_number===n&&s.lap_start<=lap&&(s.lap_end==null||lap<=s.lap_end));
+  const list=LAB.ns.map(n=>{
+    const p=LAB.pos[n][Lp];if(p==null)return null;
+    const s=stintOf(n,Lp);if(!s)return{n,p};
+    const age=(s.tyre_age_at_start||0)+Lp-s.lap_start;
+    const pts=rows.filter(r=>r.n===n&&r.stint===s.stint_number&&r.lap<=Lp&&r.acc&&r.age!=null);
+    let b=null;
+    if(pts.length>=4){const k=pts.length,sx=pts.reduce((a,r)=>a+r.age,0),sy=pts.reduce((a,r)=>a+r.t,0),sxy=pts.reduce((a,r)=>a+r.age*r.t,0),sxx=pts.reduce((a,r)=>a+r.age*r.age,0),den=k*sxx-sx*sx;if(den)b=(k*sxy-sx*sy)/den}
+    const life=b!=null&&b>0.005?Math.min(60,Math.sqrt(2*loss/b)):null;
+    return{n,p,c:s.compound,age,b,life,left:life==null?null:Math.max(0,life-age)};
+  }).filter(Boolean).sort((a,b)=>a.p-b.p);
+  if(!list.length){$("labtyre").innerHTML="<tr><td>No running cars at this lap.</td></tr>";return}
+  const G=n=>LAB.gap[n][Lp],f1=v=>v==null||v<0?"–":v.toFixed(1)+" s";
+  $("labtyre").innerHTML="<tr><th>Pos</th><th>Driver</th><th>Tyre, age</th><th class=r>Wear s/lap</th><th class=r>Est. stint</th><th class=r>Laps left</th><th class=r>Gap ahead</th><th class=r>Gap behind</th></tr>"+list.map((r,i)=>{
+    const a=list[i-1],b=list[i+1],ga=a&&G(r.n)!=null&&G(a.n)!=null?G(r.n)-G(a.n):null,gb=b&&G(r.n)!=null&&G(b.n)!=null?G(b.n)-G(r.n):null;
+    const colr=r.left==null?"":r.left<=3?"color:var(--soft);font-weight:500":r.left<=8?"color:var(--med)":"";
+    return `<tr><td class=pos>${r.p}</td><td><i class=team style="background:${col(r.n)}"></i>${esc(code(r.n))}</td><td>${r.c?`<span class=dot style="background:${TY[r.c]||"var(--mute)"}"></span>${esc(String(r.c)[0])} ${r.age}`:"–"}</td><td class=r>${r.b==null?"–":(r.b>0?"+":"")+r.b.toFixed(3)}</td><td class=r>${r.life==null?"–":Math.round(r.life)}</td><td class=r style="${colr}">${r.left==null?"–":Math.round(r.left)}</td><td class=r>${f1(ga)}</td><td class=r>${f1(gb)}</td></tr>`}).join("")+`<tr><td colspan=8 class=sub style="white-space:normal">Rule of thumb: best stint length is about the square root of (2 x pit loss / wear). It uses the wear seen so far on the current tyres and ignores fuel, traffic and safety cars, so treat it as a guide, not a prediction. Wear needs 4 clean laps on the stint.</td></tr>`;
+}
+function drawLabSC(){
+  if(!LAB)return;
+  const box=$("labsc"),{sc,maxLap,pos,ns,st}=LAB;
+  if(!sc.length){box.innerHTML="<p class=sub>No safety car or virtual safety car periods found in the race control messages.</p>";return}
+  const fmt=v=>v==null?"–":(v>0?"+":"")+v.toFixed(1);
+  box.innerHTML=sc.map(p=>{
+    const running=ns.filter(n=>st[n][p.from]!=null);
+    const pitted=running.filter(n=>(D.pits||[]).some(x=>x.driver_number===n&&x.lap_number>=p.from&&x.lap_number<=p.to));
+    const stayed=running.filter(n=>!pitted.includes(n));
+    const end=Math.min(maxLap,p.to+2),delta=n=>pos[n][p.from]!=null&&pos[n][end]!=null?pos[n][p.from]-pos[n][end]:null;
+    const avg=g=>{const v=g.map(delta).filter(x=>x!=null);return v.length?v.reduce((a,x)=>a+x,0)/v.length:null};
+    return `<div style="margin-bottom:12px"><b>${p.type==="VSC"?"Virtual safety car":"Safety car"}, laps ${p.from} to ${p.to}</b><div>Pitted ${pitted.length} of ${running.length}: ${esc(pitted.map(code).join(", ")||"nobody")}</div><div class=sub>Stayed out: ${esc(stayed.map(code).join(", ")||"nobody")}</div><div>Average places gained by lap ${end}: pitted ${fmt(avg(pitted))}, stayed out ${fmt(avg(stayed))}</div></div>`}).join("")+`<div class=sub>Places are compared between the start of the period and two laps after it ends. Cars that retired are left out.</div>`;
+}
+$("labmode").onchange=drawLabChart;$("lablap").onchange=drawLabTyre;$("labloss").oninput=drawLabTyre;
+
+function raceStats(){
+  const finish={},grid={};
+  (D.res||[]).forEach(r=>{if(r.position!=null)finish[r.driver_number]=r.position});
+  Object.keys(posBy).forEach(n=>{const a=posBy[n];if(a.length){grid[n]=a[0].p;if(finish[n]==null)finish[n]=a[a.length-1].p}});
+  (D.grid||[]).forEach(g=>{grid[g.driver_number]=g.position});
+  return{finish,grid};
+}
+function renderReport(){
+  if(!D.done)return;
+  const {finish,grid}=raceStats(),nm=n=>drivers[n]?.full_name||code(n),tm=n=>drivers[n]?.team_name||"";
+  const items=[],add=(k,t)=>items.push(`<li><b>${k}</b> ${t}</li>`),num=v=>v!=null&&typeof v==="number";
+  const out=n=>(D.res||[]).some(r=>r.driver_number===n&&(r.dnf||r.dns||r.dsq));
+  const byPos=p=>+Object.keys(finish).find(n=>finish[n]===p);
+  const win=byPos(1);
+  if(win){
+    const r2=(D.res||[]).find(r=>r.position===2),m=r2&&val(r2.gap_to_leader);
+    add("Winner:",`${esc(nm(win))} (${esc(tm(win))}) took P1 from P${grid[win]??"?"}${num(m)?`, ${m.toFixed(3)} s clear of ${esc(code(r2.driver_number))}`:""}.`);
+  }
+  const pole=+Object.keys(grid).find(n=>grid[n]===1);
+  if(pole&&win)add("Pole:",pole===win?`${esc(nm(pole))} turned pole into the win.`:`${esc(nm(pole))} started on pole and finished P${finish[pole]??"?"}.`);
+  const timed=laps.filter(l=>l.lap_duration!=null);
+  if(timed.length){const f=timed.reduce((a,b)=>b.lap_duration<a.lap_duration?b:a);add("Fastest lap:",`${esc(nm(f.driver_number))}, ${fmtLap(f.lap_duration)} on lap ${f.lap_number}.`)}
+  const mv=Object.keys(finish).map(Number).filter(n=>grid[n]!=null&&!out(n)).map(n=>({n,d:grid[n]-finish[n]}));
+  if(mv.length){const up=mv.reduce((a,b)=>b.d>a.d?b:a),dn=mv.reduce((a,b)=>b.d<a.d?b:a);
+    if(up.d>0)add("Biggest climber:",`${esc(nm(up.n))}, up ${up.d} place${up.d>1?"s":""} (P${grid[up.n]} to P${finish[up.n]}).`);
+    if(dn.d<0)add("Biggest drop:",`${esc(nm(dn.n))}, down ${-dn.d} (P${grid[dn.n]} to P${finish[dn.n]}).`)}
+  const ov=D.ov||[];
+  if(ov.length){const mk={},ls={};ov.forEach(o=>{mk[o.overtaking_driver_number]=(mk[o.overtaking_driver_number]||0)+1;ls[o.overtaken_driver_number]=(ls[o.overtaken_driver_number]||0)+1});
+    const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0];
+    add("Overtaking:",`${ov.length} pass${ov.length>1?"es":""}. Most made by ${esc(code(+top(mk)[0]))} (${top(mk)[1]}), most suffered by ${esc(code(+top(ls)[0]))} (${top(ls)[1]}).`)}
+  const pits=D.pits||[];
+  if(pits.length){const d=p=>p.stop_duration??p.pit_duration,t=pits.filter(p=>d(p)!=null),cnt={};pits.forEach(p=>cnt[p.driver_number]=(cnt[p.driver_number]||0)+1);
+    const fast=t.length?t.reduce((a,b)=>d(b)<d(a)?b:a):null,most=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+    add("Pit stops:",`${pits.length} in total${fast?`, fastest ${d(fast).toFixed(1)} s by ${esc(code(fast.driver_number))} (lap ${fast.lap_number??"?"})`:""}${t.length?`, average ${(t.reduce((a,p)=>a+d(p),0)/t.length).toFixed(1)} s`:""}. Most stops: ${esc(code(+most[0]))} (${most[1]}).`)}
+  const st=D.stints||[];
+  if(st.length){const cc={};st.forEach(s=>{const c=s.compound||"?";cc[c]=(cc[c]||0)+1});
+    const lg=st.filter(s=>s.lap_end!=null).reduce((a,b)=>!a||(b.lap_end-b.lap_start)>(a.lap_end-a.lap_start)?b:a,null);
+    add("Tyres:",`${Object.entries(cc).sort((a,b)=>b[1]-a[1]).map(([c,k])=>`${k} ${esc(c.toLowerCase())}`).join(", ")} stints${lg?`. Longest stint: ${esc(code(lg.driver_number))}, ${lg.lap_end-lg.lap_start+1} laps on ${esc(String(lg.compound||"?").toLowerCase())}`:""}.`)}
+  const lab=LAB||buildLab();
+  if(lab){
+    const sc=lab.sc,n1=sc.filter(p=>p.type==="SC"),n2=sc.filter(p=>p.type==="VSC");
+    add("Neutralisations:",sc.length?`${n1.length} safety car and ${n2.length} virtual safety car period${sc.length>1?"s":""} (${sc.map(p=>`${p.type} laps ${p.from}-${p.to}`).join("; ")}).`:"No safety car or virtual safety car periods.");
+    const leaders=[];for(let l=1;l<=lab.maxLap;l++){const n=lab.ns.find(x=>lab.pos[x][l]===1);if(n!=null&&leaders[leaders.length-1]!==n)leaders.push(n)}
+    if(leaders.length)add("Lead changes:",leaders.length>1?`${leaders.length-1} change${leaders.length>2?"s":""} at the start of a lap: ${leaders.map(n=>esc(code(n))).join(" to ")}.`:`${esc(code(leaders[0]))} led every lap.`)}
+  const rt=(D.res||[]).filter(r=>r.dnf||r.dns||r.dsq);
+  if(D.res&&D.res.length)add("Retirements:",rt.length?rt.map(r=>`${esc(code(r.driver_number))} (${r.dsq?"DSQ":r.dns?"DNS":"DNF"})`).join(", ")+".":"None.");
+  const w=D.wx||[];
+  if(w.length){const tt=w.map(x=>x.track_temperature).filter(v=>v!=null),aa=w.map(x=>x.air_temperature).filter(v=>v!=null);
+    add("Conditions:",`track ${Math.min(...tt)} to ${Math.max(...tt)}°C, air ${Math.min(...aa)} to ${Math.max(...aa)}°C, ${w.some(x=>x.rainfall)?"rain at some point":"dry"}.`)}
+  $("repbody").innerHTML=items.length?`<ul>${items.join("")}</ul><div class="sub" style="margin-top:8px">Written automatically from OpenF1 data. Lines that need data this session doesn't have are left out.</div>`:"<p class=sub>No data to summarise for this session.</p>";
+  renderH2H(finish,grid);
+}
+function renderH2H(finish,grid){
+  const rows=ofLaps()||[],best={},avg={},clean={},stops={},made={};
+  laps.forEach(l=>{if(l.lap_duration!=null&&(best[l.driver_number]==null||l.lap_duration<best[l.driver_number]))best[l.driver_number]=l.lap_duration});
+  rows.filter(r=>r.acc).forEach(r=>(clean[r.n]||(clean[r.n]=[])).push(r.t));
+  Object.keys(clean).forEach(n=>avg[n]=clean[n].reduce((a,x)=>a+x,0)/clean[n].length);
+  (D.pits||[]).forEach(p=>stops[p.driver_number]=(stops[p.driver_number]||0)+1);
+  (D.ov||[]).forEach(o=>made[o.overtaking_driver_number]=(made[o.overtaking_driver_number]||0)+1);
+  const teams={};
+  Object.keys(drivers).map(Number).forEach(n=>{const t=drivers[n].team_name;if(t&&(finish[n]!=null||best[n]!=null))(teams[t]||(teams[t]=[])).push(n)});
+  const list=Object.entries(teams).filter(([,a])=>a.length>=2).map(([t,a])=>[t,a.sort((x,y)=>(finish[x]??99)-(finish[y]??99)).slice(0,2)]).sort((a,b)=>(finish[a[1][0]]??99)-(finish[b[1][0]]??99));
+  if(!list.length){$("h2h").innerHTML="<tr><td>No two-car teams with data for this session.</td></tr>";return}
+  const cell=(v,o,low,f)=>{const win=v!=null&&o!=null&&v!==o&&(low?v<o:v>o);return `<td class="r ${win?"win":""}">${v==null?"–":f(v)}</td>`};
+  const f0=v=>v,fl=v=>fmtLap(v),dn=n=>(D.res||[]).find(r=>r.driver_number===n&&(r.dnf||r.dns||r.dsq));
+  const fin=(n,o)=>{const d=dn(n);if(d)return `<td class="r brk">${d.dsq?"DSQ":d.dns?"DNS":"DNF"}</td>`;return dn(o)&&finish[n]!=null?`<td class="r win">${finish[n]}</td>`:cell(finish[n],finish[o],true,f0)};
+  $("h2h").innerHTML="<tr><th>Team</th><th>Driver</th><th class=r>Grid</th><th class=r>Finish</th><th class=r>Best lap</th><th class=r>Avg clean lap</th><th class=r>Stops</th><th class=r>Passes</th></tr>"+list.map(([t,[a,b]])=>[a,b].map((n,i)=>{
+    const o=i?a:b;
+    return `<tr>${i?"":`<td rowspan="2" style="vertical-align:middle">${teamLogo(t,drivers[a].team_colour)}${esc(t)}</td>`}<td><i class=team style="background:${col(n)}"></i>${esc(code(n))}</td>${cell(grid[n],grid[o],true,f0)}${fin(n,o)}${cell(best[n],best[o],true,fl)}${cell(avg[n],avg[o],true,fl)}<td class=r>${stops[n]||0}</td>${cell(made[n]||0,made[o]||0,false,f0)}</tr>`}).join("")).join("")+`<tr><td colspan=8 class=sub style="white-space:normal">Green marks the better value of each pair. Average lap uses clean laps only (no lap 1, in or out laps, or laps over 107% of the driver's median).</td></tr>`;
+}
+
+/* ===== Export: CSV for tables and lists, PNG for charts ===== */
+const toast=(m,e)=>{st(m,e);setTimeout(()=>{if($("status").textContent===m)st("")},3500)};
+const slug=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+function exportName(sec,ext,extra=""){
+  const m=MEET.find(x=>x.meeting_key==$("meeting").value),s=SESS.find(x=>x.session_key==$("session").value);
+  return [$("year").value,m&&m.meeting_name,s&&s.session_name,sec.querySelector("h2").textContent,extra].filter(Boolean).map(slug).join("-")+"."+ext;
+}
+function saveBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+const cellText=c=>{const k=c.cloneNode(true);k.querySelectorAll(".tlogo,img,audio,.dot").forEach(x=>x.remove());let t=k.textContent.replace(/\s+/g," ").trim();if(c.tagName==="TH")t=t.replace(/\s*[▲▼]$/,"");return t};
+function tableRows(tb){
+  const out=[],carry=[];
+  [...tb.rows].forEach(tr=>{
+    const cells=[...tr.cells];
+    if(cells.length===1&&cells[0].colSpan>=4)return;       // footnote rows
+    const row=[];let ci=0;
+    const take=()=>{while(carry[ci]&&carry[ci].n>0){row.push(carry[ci].v);carry[ci].n--;ci++}};
+    cells.forEach(c=>{
+      take();
+      const v=cellText(c),cs=c.colSpan||1,rs=c.rowSpan||1;
+      for(let k=0;k<cs;k++){row.push(k?"":v);if(rs>1)carry[ci]={v:k?"":v,n:rs-1};ci++}
+    });
+    take();
+    out.push(row);
+  });
+  return out;
+}
+function sectionBlocks(sec){
+  const blocks=[];
+  sec.querySelectorAll("table").forEach(t=>{const r=tableRows(t);if(r.length>1||(r.length&&r[0].length>1))blocks.push(r)});
+  sec.querySelectorAll(".feed").forEach(f=>{const r=[...f.querySelectorAll("p")].map(p=>[cellText(p)]).filter(r=>r[0]);if(r.length)blocks.push([["Text"],...r])});
+  const rep=sec.querySelector(".rep");
+  if(rep){const r=[...rep.querySelectorAll("li")].map(l=>[cellText(l)]);if(r.length)blocks.push([["Report"],...r])}
+  return blocks;
+}
+const toCsv=rows=>rows.map(r=>r.map(v=>/[",\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v).join(",")).join("\r\n");
+function svgToPng(svg,name){
+  const vb=(svg.getAttribute("viewBox")||"0 0 900 400").split(/\s+/).map(Number),w=vb[2],h=vb[3],clone=svg.cloneNode(true);
+  const props=["fill","stroke","stroke-width","stroke-dasharray","stroke-linecap","stroke-linejoin","opacity","font-size","font-family","font-weight","text-anchor","paint-order","display"];
+  const A=[svg,...svg.querySelectorAll("*")],B=[clone,...clone.querySelectorAll("*")];
+  A.forEach((a,i)=>{const cs=getComputedStyle(a);props.forEach(p=>{const v=cs.getPropertyValue(p);if(v)B[i].style.setProperty(p,v)})});
+  clone.setAttribute("xmlns","http://www.w3.org/2000/svg");clone.setAttribute("width",w*2);clone.setAttribute("height",h*2);
+  const bg=getComputedStyle(svg.closest("section")).backgroundColor,url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)],{type:"image/svg+xml;charset=utf-8"})),img=new Image();
+  img.onload=()=>{const c=document.createElement("canvas");c.width=w*2;c.height=h*2;const g=c.getContext("2d");g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>saveBlob(b,name))};
+  img.onerror=()=>{URL.revokeObjectURL(url);toast("Couldn't draw this chart to an image.",1)};
+  img.src=url;
+}
+function initExport(){
+  const mk=(t,tip)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.title=tip;return b};
+  document.querySelectorAll("main>section").forEach(sec=>{
+    const box=document.createElement("div");box.className="exp";
+    if(sec.querySelector("table,.feed,.rep")){
+      const b=mk("CSV","Save the tables and lists in this panel as a CSV file");
+      b.onclick=()=>{const bl=sectionBlocks(sec);if(!bl.length)return toast("Nothing to export yet. Load the data first.",1);
+        const rows=[];bl.forEach((r,i)=>{if(i)rows.push([""]);r.forEach(x=>rows.push(x))});
+        saveBlob(new Blob(["\ufeff"+toCsv(rows)],{type:"text/csv;charset=utf-8"}),exportName(sec,"csv"))};
+      box.appendChild(b);
+    }
+    const svgs=[...sec.querySelectorAll("svg")];
+    svgs.forEach((svg,i)=>{
+      const b=mk(svgs.length>1?"PNG "+(i+1):"PNG","Save this chart as an image");
+      b.onclick=()=>{if(!svg.childNodes.length)return toast("Nothing to export yet. Load the data first.",1);svgToPng(svg,exportName(sec,"png",svgs.length>1?String(i+1):""))};
+      box.appendChild(b);
+    });
+    if(box.children.length)sec.appendChild(box);
+  });
+  $("copylink").onclick=async()=>{saveHash();try{await navigator.clipboard.writeText(location.href);toast("Link copied.")}catch(e){window.prompt("Copy this link",location.href)}};
+}
+
+/* ===== Qualifying view (OpenF1 session_result, laps, stints) ===== */
+const isQual=()=>{const x=SESS.find(y=>y.session_key==$("session").value);return !!x&&/qualif|shootout/i.test(x.session_name)};
+function syncQual(){const q=isQual();$("tabq").hidden=!q;if(!q&&activeTab==="qual")showTab("overview")}
+let qPick=new Set(),qInit=null;
+function renderQual(){
+  if(!D.done||!isQual())return;
+  const res=[...(D.res||[])].sort((a,b)=>(a.position??99)-(b.position??99)),by={};
+  laps.forEach(l=>{const b=by[l.driver_number]||(by[l.driver_number]={});
+    [["lap","lap_duration"],["s1","duration_sector_1"],["s2","duration_sector_2"],["s3","duration_sector_3"]].forEach(([k,f])=>{if(l[f]!=null&&(b[k]==null||l[f]<b[k]))b[k]=l[f]});
+    if(l.st_speed!=null&&(b.top==null||l.st_speed>b.top))b.top=l.st_speed});
+  const order=res.length?res.map(r=>r.driver_number):Object.keys(by).map(Number).sort((a,b)=>(by[a].lap??1e9)-(by[b].lap??1e9));
+  if(!order.length){$("qtab").innerHTML="<tr><td>No qualifying data for this session.</td></tr>";return}
+  const seg=n=>{const r=res.find(x=>x.driver_number===n);return Array.isArray(r?.duration)?r.duration:null};
+  const hasSeg=res.some(r=>Array.isArray(r.duration)),pole=res.length?val(res[0].duration):by[order[0]]?.lap;
+  const qb=[0,1,2].map(i=>Math.min(...res.map(r=>Array.isArray(r.duration)?r.duration[i]:null).filter(v=>v!=null)));
+  const row=n=>{
+    const r=res.find(x=>x.driver_number===n)||{},d=drivers[n]||{},b=by[n]||{},sg=seg(n),best=res.length?val(r.duration):b.lap;
+    const ideal=b.s1!=null&&b.s2!=null&&b.s3!=null?b.s1+b.s2+b.s3:null,left=ideal!=null&&b.lap!=null?b.lap-ideal:null;
+    const last=sg?sg.reduce((a,v,i)=>v!=null?i:a,-1):-1,flag=r.dsq?"DSQ":r.dns?"DNS":r.dnf?"DNF":"";
+    const qc=i=>hasSeg?`<td class="r ${sg&&sg[i]!=null&&sg[i]===qb[i]?"pb":""}">${sg&&sg[i]!=null?fmtLap(sg[i]):"–"}</td>`:"";
+    return `<tr><td class=pos>${r.position??"–"}</td><td><i class=team style="background:${col(n)}"></i>${teamLogo(d.team_name,d.team_colour)}${esc(d.full_name||code(n))}</td>${hasSeg?qc(0)+qc(1)+qc(2):`<td class=r>${best!=null?fmtLap(best):"–"}</td>`}<td class=r>${best!=null&&pole!=null&&best!==pole?"+"+(best-pole).toFixed(3):""}</td><td class=r>${ideal!=null?fmtLap(ideal):"–"}</td><td class=r>${left!=null&&left>0.0005?left.toFixed(3)+" s":"–"}</td><td class=r>${b.top??"–"}</td><td class=r>${flag?`<b class=brk>${flag}</b>`:sg?(last===0?"Out in Q1":last===1?"Out in Q2":"Reached Q3"):""}</td></tr>`;
+  };
+  $("qtab").innerHTML="<tr><th>Pos</th><th>Driver</th>"+(hasSeg?"<th class=r>Q1</th><th class=r>Q2</th><th class=r>Q3</th>":"<th class=r>Best lap</th>")+"<th class=r>Gap to pole</th><th class=r>Ideal lap</th><th class=r>Left on table</th><th class=r>Top speed km/h</th><th class=r>Result</th></tr>"+order.map(row).join("")+`<tr><td colspan=11 class=sub style="white-space:normal">Ideal lap adds each driver's three best sectors. Left on table is how much faster that is than their best lap. Purple is the quickest time in each session part.</td></tr>`;
+  if(qInit!==$("session").value){qInit=$("session").value;qPick=new Set(order.slice(0,4));
+    $("qchips").innerHTML=order.map(n=>`<button class="chip" type="button" style="--c:${col(n)}" data-n="${n}" aria-pressed="${qPick.has(n)}">${esc(code(n))}</button>`).join("");
+    $("qchips").querySelectorAll("button").forEach(b=>b.onclick=()=>{const n=+b.dataset.n;qPick.has(n)?qPick.delete(n):qPick.add(n);b.setAttribute("aria-pressed",qPick.has(n));drawQChart()})}
+  drawQChart();
+}
+function drawQChart(){
+  const flying=laps.filter(l=>l.lap_duration!=null&&l.date_start&&!l.is_pit_out_lap);
+  if(!flying.length){$("qchart").innerHTML='<text x="20" y="40">No lap data for this session.</text>';return}
+  const best=Math.min(...flying.map(l=>l.lap_duration)),keep=flying.filter(l=>l.lap_duration<=best*1.12);
+  const ts=laps.filter(l=>l.date_start).map(l=>Date.parse(l.date_start)).sort((a,b)=>a-b),t0=ts[0],tm=l=>(Date.parse(l.date_start)-t0)/60000,maxT=Math.max(1,(ts[ts.length-1]-t0)/60000);
+  const W=700,H=360,L=60,R=14,T=14,B=30,hi=Math.max(...keep.map(l=>l.lap_duration)),X=v=>L+v/maxT*(W-L-R),Y=v=>T+(v-best)/Math.max(0.001,hi-best)*(H-T-B);
+  let g="";
+  for(let i=0;i<=4;i++){const v=best+(hi-best)*i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${fmtLap(v)}</text>`}
+  for(let m=0;m<=maxT;m+=Math.max(5,Math.round(maxT/8/5)*5))g+=`<text x="${X(m)}" y="${H-10}" text-anchor="middle">${m} min</text>`;
+  const cuts=[];for(let i=1;i<ts.length;i++)if(ts[i]-ts[i-1]>5*60000)cuts.push((ts[i-1]+ts[i])/2-t0);
+  const edges=[0,...cuts.map(c=>c/60000),maxT];
+  cuts.forEach(c=>{const x=X(c/60000);g+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="var(--mute)" stroke-dasharray="4 4" opacity=".6"/>`});
+  if(cuts.length<=2)for(let i=0;i<edges.length-1;i++)g+=`<text x="${X((edges[i]+edges[i+1])/2)}" y="${T+11}" text-anchor="middle" style="font-size:11px">Q${i+1}</text>`;
+  const comp=(n,lap)=>{const s=(D.stints||[]).find(x=>x.driver_number===n&&x.lap_start<=lap&&(x.lap_end==null||lap<=x.lap_end));return s?s.compound:null};
+  keep.filter(l=>!qPick.has(l.driver_number)).forEach(l=>{g+=`<circle cx="${X(tm(l)).toFixed(1)}" cy="${Y(l.lap_duration).toFixed(1)}" r="2.5" fill="${col(l.driver_number)}" opacity=".3"/>`});
+  [...qPick].forEach(n=>{
+    const ls=keep.filter(l=>l.driver_number===n).sort((a,b)=>Date.parse(a.date_start)-Date.parse(b.date_start));if(!ls.length)return;
+    g+=`<path d="${ls.map((l,i)=>(i?"L":"M")+X(tm(l)).toFixed(1)+" "+Y(l.lap_duration).toFixed(1)).join("")}" fill="none" stroke="${col(n)}" stroke-width="1.5" opacity=".7"/>`;
+    ls.forEach(l=>{const c=comp(n,l.lap_number);g+=`<circle cx="${X(tm(l)).toFixed(1)}" cy="${Y(l.lap_duration).toFixed(1)}" r="5" fill="${TY[c]||"var(--mute)"}" stroke="${col(n)}" stroke-width="2"><title>${esc(code(n))}, ${fmtLap(l.lap_duration)}, ${esc(c||"unknown tyre")}</title></circle>`});
+    const bl=ls.reduce((a,b)=>b.lap_duration<a.lap_duration?b:a);g+=`<text x="${X(tm(bl))+8}" y="${Y(bl.lap_duration)+4}" style="fill:${col(n)};font-weight:600">${esc(code(n))}</text>`;
+  });
+  $("qchart").innerHTML=g;
+}
+/* ===== Compare any two drivers ===== */
+let cmpKey=null;
+function renderCompare(){
+  if(!D.done)return;
+  const key=$("session").value;
+  if(cmpKey!==key){
+    cmpKey=key;
+    const order=orderG.length?orderG:Object.keys(drivers).map(Number);
+    const opts=order.map(n=>`<option value="${n}">${esc(drivers[n]?.full_name||code(n))}</option>`).join("");
+    $("cmpA").innerHTML=opts;$("cmpB").innerHTML=opts;
+    $("cmpA").value=order[0]??"";$("cmpB").value=order[1]??order[0]??"";
+  }
+  drawCompare();
+}
+function drawCompare(){
+  const a=+$("cmpA").value,b=+$("cmpB").value;
+  if(!a||!b){$("cmptab").innerHTML="<tr><td>Pick two drivers.</td></tr>";return}
+  if(a===b){$("cmptab").innerHTML="<tr><td>Pick two different drivers.</td></tr>";$("cmpstint").innerHTML="";$("cmpchart").innerHTML="";return}
+  const {finish,grid}=raceStats(),rows=ofLaps()||[],lab=LAB||buildLab();
+  const stat=n=>{
+    const o={best:null,s1:null,s2:null,s3:null,top:null};
+    laps.filter(l=>l.driver_number===n).forEach(l=>{
+      [["best","lap_duration"],["s1","duration_sector_1"],["s2","duration_sector_2"],["s3","duration_sector_3"]].forEach(([k,f])=>{if(l[f]!=null&&(o[k]==null||l[f]<o[k]))o[k]=l[f]});
+      if(l.st_speed!=null&&(o.top==null||l.st_speed>o.top))o.top=l.st_speed});
+    const cl=rows.filter(r=>r.n===n&&r.acc).map(r=>r.t);o.avg=cl.length?cl.reduce((x,y)=>x+y,0)/cl.length:null;
+    o.stops=(D.pits||[]).filter(p=>p.driver_number===n).length;
+    o.made=(D.ov||[]).filter(p=>p.overtaking_driver_number===n).length;
+    const r=(D.res||[]).find(x=>x.driver_number===n);o.out=r&&(r.dsq?"DSQ":r.dns?"DNS":r.dnf?"DNF":"");
+    return o;
+  };
+  const A=stat(a),B=stat(b);
+  const ab=(D.ov||[]).filter(p=>p.overtaking_driver_number===a&&p.overtaken_driver_number===b).length,ba=(D.ov||[]).filter(p=>p.overtaking_driver_number===b&&p.overtaken_driver_number===a).length;
+  let ahA=null,ahB=null;
+  if(lab){ahA=0;ahB=0;for(let L=1;L<=lab.maxLap;L++){const x=lab.pos[a]&&lab.pos[a][L],y=lab.pos[b]&&lab.pos[b][L];if(x!=null&&y!=null){if(x<y)ahA++;else if(y<x)ahB++}}}
+  const f3=v=>v.toFixed(3),pair=(label,va,vb,low,fmt)=>{
+    const w=va!=null&&vb!=null&&va!==vb,wa=w&&(low?va<vb:va>vb),wb=w&&!wa;
+    return `<tr><td>${label}</td><td class="r ${wa?"win":""}">${va==null?"–":fmt(va)}</td><td class="r ${wb?"win":""}">${vb==null?"–":fmt(vb)}</td></tr>`};
+  const fin=(n,o)=>o.out?`<td class="r brk">${o.out}</td>`:`<td class="r">${finish[n]??"–"}</td>`;
+  $("cmptab").innerHTML=`<tr><th>Metric</th><th class=r style="color:${col(a)}">${esc(code(a))}</th><th class=r style="color:${col(b)}">${esc(code(b))}</th></tr>`+
+    `<tr><td>Team</td><td class=r>${esc(drivers[a]?.team_name||"")}</td><td class=r>${esc(drivers[b]?.team_name||"")}</td></tr>`+
+    pair("Grid",grid[a],grid[b],true,v=>v)+
+    `<tr><td>Finish</td>${fin(a,A)}${fin(b,B)}</tr>`+
+    pair("Best lap",A.best,B.best,true,fmtLap)+pair("Average clean lap",A.avg,B.avg,true,fmtLap)+
+    pair("Best sector 1",A.s1,B.s1,true,f3)+pair("Best sector 2",A.s2,B.s2,true,f3)+pair("Best sector 3",A.s3,B.s3,true,f3)+
+    pair("Top speed km/h",A.top,B.top,false,v=>v)+
+    `<tr><td>Pit stops</td><td class=r>${A.stops}</td><td class=r>${B.stops}</td></tr>`+
+    pair("Passes made (all)",A.made,B.made,false,v=>v)+
+    pair("Passes on each other",ab,ba,false,v=>v)+
+    (lab?pair("Laps ahead of the other",ahA,ahB,false,v=>v):"");
+  const st=D.stints||[],tot=Math.max(1,...st.filter(x=>x.driver_number===a||x.driver_number===b).map(x=>x.lap_end||0));
+  $("cmpstint").innerHTML=[a,b].map(n=>`<div class="stint">${teamLogo(drivers[n]?.team_name,drivers[n]?.team_colour)}<b>${esc(code(n))}</b><div class="bar">${st.filter(x=>x.driver_number===n).sort((x,y)=>x.stint_number-y.stint_number).map(x=>`<i title="${esc(x.compound||"?")}, laps ${x.lap_start}-${x.lap_end||"?"}" style="width:${((x.lap_end||x.lap_start)-x.lap_start+1)/tot*100}%;background:${TY[x.compound]||"var(--mute)"}"></i>`).join("")}</div></div>`).join("");
+  drawCmpChart();
+}
+function drawCmpChart(){
+  const a=+$("cmpA").value,b=+$("cmpB").value,lab=LAB||buildLab(),svg=$("cmpchart");
+  if(!a||!b||a===b)return;
+  if(!lab){svg.innerHTML='<text x="20" y="40">No lap or position data for this session.</text>';return}
+  const mode=$("cmpmode").value,W=900,H=380,L0=56,R0=16,T0=26,B0=28,mid=T0+(H-T0-B0)/2,half=(H-T0-B0)/2;
+  const X=l=>L0+(l-1)/Math.max(1,lab.maxLap-1)*(W-L0-R0);
+  let g="",pts=[],cap=mode==="gap"?120:3,unit=mode==="gap"?" s":" s";
+  if(mode==="gap"){
+    for(let l=1;l<=lab.maxLap;l++){const ga=lab.gap[a]&&lab.gap[a][l],gb=lab.gap[b]&&lab.gap[b][l];if(ga!=null&&gb!=null)pts.push([l,gb-ga])}
+    $("cmpnote").textContent=`Above the line, ${code(a)} is ahead of ${code(b)} on track. Measured from lap start times.`;
+  }else{
+    const rows=ofLaps()||[],ra={},rb={};rows.filter(r=>r.acc).forEach(r=>{if(r.n===a)ra[r.lap]=r.t;if(r.n===b)rb[r.lap]=r.t});
+    for(let l=1;l<=lab.maxLap;l++)if(ra[l]!=null&&rb[l]!=null)pts.push([l,rb[l]-ra[l]]);
+    $("cmpnote").textContent=`Above the line, ${code(a)} was faster on that lap. Clean laps only; values beyond ±${cap} s are clipped.`;
+  }
+  if(!pts.length){svg.innerHTML='<text x="20" y="40">Not enough overlapping laps for these two drivers.</text>';return}
+  const m=Math.min(cap,Math.max(mode==="gap"?5:0.5,...pts.map(p=>Math.abs(p[1])))),Y=v=>mid-Math.max(-m,Math.min(m,v))/m*half;
+  lab.sc.forEach(p=>{const x0=X(Math.max(1,p.from-.5)),x1=X(Math.min(lab.maxLap,p.to+.5));g+=`<rect x="${x0}" y="${T0}" width="${Math.max(2,x1-x0)}" height="${H-T0-B0}" fill="${p.type==="VSC"?"var(--wet)":"var(--med)"}" opacity=".18"/>`});
+  [-1,-.5,0,.5,1].forEach(f=>{const v=f*m;g+=`<line x1="${L0}" x2="${W-R0}" y1="${Y(v)}" y2="${Y(v)}" stroke="${f?"var(--line)":"var(--mute)"}"${f?"":' stroke-dasharray="4 4"'}/><text x="${L0-6}" y="${Y(v)+4}" text-anchor="end">${v>0?"+":""}${v.toFixed(mode==="gap"?0:1)}${unit}</text>`});
+  for(let l=1;l<=lab.maxLap;l+=Math.max(1,Math.round(lab.maxLap/12)))g+=`<text x="${X(l)}" y="${H-8}" text-anchor="middle">${l}</text>`;
+  g+=`<text x="${L0}" y="14" style="fill:${col(a)};font-weight:600">${esc(code(a))} ahead or faster (up)</text><text x="${L0+250}" y="14" style="fill:${col(b)};font-weight:600">${esc(code(b))} ahead or faster (down)</text>`;
+  if(mode==="gap"){
+    g+=`<path d="${pts.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join("")}" fill="none" stroke="${col(a)}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  }else{
+    const bw=Math.max(2,(W-L0-R0)/Math.max(1,lab.maxLap)*0.7);
+    pts.forEach(p=>{const y=Y(p[1]);g+=`<rect x="${(X(p[0])-bw/2).toFixed(1)}" y="${Math.min(y,mid).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,Math.abs(y-mid)).toFixed(1)}" fill="${p[1]>=0?col(a):col(b)}"><title>Lap ${p[0]}: ${p[1]>0?code(a)+" faster by ":code(b)+" faster by "}${Math.abs(p[1]).toFixed(3)} s</title></rect>`});
+  }
+  svg.innerHTML=g;
+}
+$("cmpA").onchange=drawCompare;$("cmpB").onchange=drawCompare;$("cmpmode").onchange=drawCmpChart;
+document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.t==="compare")renderCompare()}));
+setInterval(()=>{
+  if(!D.done&&cmpKey){["cmptab","cmpstint","cmpchart"].forEach(i=>$(i).innerHTML="");cmpKey=null}
+  else if(D.done&&activeTab==="compare"&&cmpKey!==$("session").value)renderCompare();
+},1000);
+
+/* ===== Season view (Jolpica-F1): calendar, winners, points by round ===== */
+const SEA={};let seaKey=null,seaBusy=false,seaPick=new Set(),seaChips=null;
+function seaCol(code,team){
+  const d=Object.values(drivers).find(x=>code&&x.name_acronym===code);
+  if(d&&d.team_colour)return "#"+d.team_colour;
+  if(team){const t=nrm(team),d2=Object.values(drivers).find(x=>x.team_name&&(nrm(x.team_name).includes(t)||t.includes(nrm(x.team_name))));if(d2&&d2.team_colour)return "#"+d2.team_colour}
+  let h=0;for(const ch of String(code||team||"x"))h=(h*31+ch.charCodeAt(0))%360;
+  return `hsl(${h},70%,55%)`;
+}
+function renderCalendar(S){
+  const now=Date.now(),when=r=>Date.parse(r.date+"T"+(r.time||"12:00:00Z")),nextIdx=S.races.findIndex(r=>when(r)>now);
+  $("seacal").innerHTML="<tr><th>Rd</th><th>Grand Prix</th><th>Date</th><th>Winner</th><th>Team</th></tr>"+S.races.map((r,i)=>{
+    const w=S.win[r.round];
+    return `<tr class="${i===nextIdx?"selrow":""}"><td class=pos>${r.round}</td><td>${esc(r.raceName)}</td><td>${esc(r.date)}</td><td>${w?esc(w.Driver.givenName+" "+w.Driver.familyName):""}</td><td>${w?esc(w.Constructor.name):""}</td></tr>`}).join("");
+  const n=S.races[nextIdx];
+  if(n){const ms=when(n)-now,d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);$("seanext").textContent=`Next: ${n.raceName}, ${n.date}, in ${d} day${d===1?"":"s"} ${h} h.`}
+  else $("seanext").textContent=S.races.length?"The season is complete.":"No calendar found for this season.";
+}
+function renderSeaChart(S){
+  const mode=$("seamode").value,drv=mode==="drivers",st=drv?S.dst:S.cst,svg=$("seachart");
+  const rounds=S.races.filter(r=>S.win[r.round]&&st[r.round]&&st[r.round].length).map(r=>+r.round);
+  if(!rounds.length){svg.innerHTML='<text x="20" y="40">No standings loaded for this season yet.</text>';$("seachips").innerHTML="";return}
+  const key=e=>drv?e.Driver.driverId:e.Constructor.constructorId,lab=e=>drv?(e.Driver.code||e.Driver.familyName.slice(0,3).toUpperCase()):e.Constructor.name;
+  const last=st[rounds[rounds.length-1]],used=new Set();
+  const series=last.map(e=>{
+    const c=seaCol(drv?e.Driver.code:null,drv?(e.Constructors&&e.Constructors[0]?e.Constructors[0].name:null):e.Constructor.name),dash=used.has(c);used.add(c);
+    return{id:key(e),label:lab(e),color:c,dash,pts:rounds.map(r=>{const x=st[r].find(y=>key(y)===key(e));return x?+x.points:null})}});
+  const ck=$("year").value+mode;
+  if(seaChips!==ck){
+    seaChips=ck;seaPick=new Set(series.slice(0,5).map(x=>x.id));
+    $("seachips").innerHTML=series.map(x=>`<button class="chip" type="button" style="--c:${x.color}" data-id="${esc(x.id)}" aria-pressed="${seaPick.has(x.id)}">${esc(x.label)}</button>`).join("");
+    $("seachips").querySelectorAll("button").forEach(b=>b.onclick=()=>{const id=b.dataset.id;seaPick.has(id)?seaPick.delete(id):seaPick.add(id);b.setAttribute("aria-pressed",seaPick.has(id));renderSeaChart(S)});
+  }
+  const W=900,H=380,L0=52,R0=74,T0=14,B0=28,maxP=Math.max(10,...series.flatMap(x=>x.pts.filter(v=>v!=null)));
+  const X=i=>L0+(rounds.length>1?i/(rounds.length-1):.5)*(W-L0-R0),Y=v=>T0+(1-v/maxP)*(H-T0-B0);
+  let g="";
+  for(let i=0;i<=4;i++){const v=maxP*i/4;g+=`<line x1="${L0}" x2="${W-R0}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L0-6}" y="${Y(v)+4}" text-anchor="end">${Math.round(v)}</text>`}
+  rounds.forEach((r,i)=>{g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${r}</text>`});
+  const path=x=>{let d="";x.pts.forEach((v,i)=>{if(v!=null)d+=(d?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)});return d};
+  series.filter(x=>!seaPick.has(x.id)).forEach(x=>{g+=`<path d="${path(x)}" fill="none" stroke="${x.color}" stroke-width="1" opacity=".25"/>`});
+  series.filter(x=>seaPick.has(x.id)).forEach(x=>{
+    const li=x.pts.length-1;let k=li;while(k>0&&x.pts[k]==null)k--;
+    g+=`<path d="${path(x)}" fill="none" stroke="${x.color}" stroke-width="2.6" stroke-linejoin="round"${x.dash?' stroke-dasharray="7 4"':""}/>`;
+    if(x.pts[k]!=null)g+=`<text x="${X(k)+6}" y="${Y(x.pts[k])+4}" style="fill:${x.color};font-weight:600">${esc(x.label)} ${x.pts[k]}</text>`;
+  });
+  svg.innerHTML=g;
+}
+async function loadSeason(){
+  if(seaBusy)return;
+  const yr=$("year").value,info=$("seainfo");
+  seaBusy=true;seaKey=yr;
+  try{
+    let S=SEA[yr];
+    if(!S){
+      info.textContent="Loading the calendar…";
+      const rd=await jget(`${yr}/races.json?limit=100`),wd=await jget(`${yr}/results/1.json?limit=100`);
+      S={races:rd.RaceTable.Races,win:{},dst:{},cst:{}};
+      wd.RaceTable.Races.forEach(r=>{if(r.Results&&r.Results[0])S.win[r.round]=r.Results[0]});
+      SEA[yr]=S;
+    }
+    renderCalendar(S);
+    const done=S.races.filter(r=>S.win[r.round]),teams=$("seamode").value==="teams",bag=teams?S.cst:S.dst,path=teams?"constructorStandings":"driverStandings";
+    for(const r of done){
+      if(bag[r.round])continue;
+      if($("year").value!==yr)return;
+      info.textContent=`Loading ${teams?"constructor":"driver"} standings, round ${r.round} of ${done.length}…`;
+      const d=await jget(`${yr}/${r.round}/${path}.json`),l=d.StandingsTable.StandingsLists[0];
+      bag[r.round]=l?(teams?l.ConstructorStandings:l.DriverStandings):[];
+      if(+r.round%4===0)renderSeaChart(S);
+    }
+    info.textContent=done.length?`${done.length} round${done.length>1?"s":""} completed.`:"No races completed yet this season.";
+    renderSeaChart(S);
+  }catch(e){info.textContent="Couldn't load the season from Jolpica-F1 ("+e.message+"). Running fastf1_server.py lets the dashboard route around this."}
+  finally{seaBusy=false}
+}
+$("seamode").onchange=()=>{const S=SEA[$("year").value];if(!S)return;const teams=$("seamode").value==="teams",bag=teams?S.cst:S.dst,done=S.races.filter(r=>S.win[r.round]);if(done.every(r=>bag[r.round]))renderSeaChart(S);else loadSeason()};
+document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.t==="season")loadSeason()}));
+setInterval(()=>{if(activeTab==="season"&&!seaBusy&&seaKey!==$("year").value)loadSeason()},1000);
+
+function autoTrack(){if(activeTab==="replay"&&D.done&&!trk&&orderG.length&&!$("tload").disabled)loadTrack()}
+function showTab(t){
+  activeTab=t;saveHash();
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
+  document.querySelectorAll("main>section").forEach(x=>x.hidden=x.dataset.t!==t);
+}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{showTab(b.dataset.t);autoTrack();autoTM();autoCtx();drawRP();renderLab();renderReport();renderQual()});
+$("ttab").onclick=e=>{const r=e.target.closest("tr[data-n]");if(r)selectCar(+r.dataset.n)};
+$("tmap").onclick=e=>{const g=e.target.closest("g[data-n]");selectCar(g?+g.dataset.n:null)};
+const rePace=()=>drawPace();
+const syncPace=()=>{$("pacesort").value=paceS.k;$("pacedir").textContent=paceS.d>0?"Ascending":"Descending"};
+$("pace").onclick=e=>{const el=e.target.closest("[data-k]");if(!el)return;const k=el.dataset.k;if(paceS.k===k)paceS.d*=-1;else{paceS.k=k;paceS.d=PACE_DIR[k]}syncPace();rePace()};
+$("pacesort").onchange=e=>{paceS.k=e.target.value;paceS.d=PACE_DIR[paceS.k];syncPace();rePace()};
+$("pacedir").onclick=()=>{paceS.d*=-1;syncPace();rePace()};
+showTab(["overview","report","qual","strategy","lab","compare","conditions","replay","telemetry","racepace","context","standings","season"].includes(HS.t)?HS.t:"overview");
+function syncRes(){$("ressort").value=resS.k;$("resdir").textContent=resS.d>0?"Ascending":"Descending"}
+const reRes=()=>{if(D.res)renderResults()};
+$("grid").onclick=e=>{const el=e.target.closest("[data-k]");if(!el)return;const k=el.dataset.k;if(resS.k===k)resS.d*=-1;else{resS.k=k;resS.d=RES_DIR[k]}syncRes();reRes()};
+$("ressort").onchange=e=>{resS.k=e.target.value;resS.d=RES_DIR[resS.k];syncRes();reRes()};
+$("resdir").onclick=()=>{resS.d*=-1;syncRes();reRes()};
+try{if(localStorage.ffurl)$("ffurl").value=localStorage.ffurl;const cachePreference=localStorage.getItem("ffcache");if(cachePreference!==null)$("ffcache").checked=cachePreference==="1"}catch(e){}
+$("ffcache").onchange=()=>{try{localStorage.ffcache=$("ffcache").checked?"1":"0"}catch(e){}ffCheck();$("ffcache").checked&&st("Cache on: OpenF1 requests now go through the local server.")};
+$("ffurl").onchange=()=>{try{localStorage.ffurl=$("ffurl").value}catch(e){}ffCheck()};
+ffCheck();syncRP();
+initExport();
+const rePits=()=>renderPits(D.pits||[]);
+$("pitsort").onchange=e=>{pitS.k=e.target.value;pitS.d=1;$("pitdir").textContent="Ascending";rePits()};
+$("pitdir").onclick=()=>{pitS.d*=-1;$("pitdir").textContent=pitS.d>0?"Ascending":"Descending";rePits()};
+$("pitdrv").onchange=e=>{pitS.drv=e.target.value;rePits()};
+init();
+</script>
+
+<dialog id="cachedlg" style="background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:16px;max-width:440px;width:90%">
+  <h2 style="margin-top:0">Server Cache &amp; Pre-Warm</h2>
+  <div id="cachestats" class="sub" style="margin-bottom:12px">Checking server…</div>
+  <div class="ctl">
+    <button id="prewarmlaps" type="button">Pre-warm session laps</button>
+    <button id="prewarmtel" type="button" class="ghost">Pre-warm telemetry</button>
+  </div>
+  <div class="ctl">
+    <button id="clearof1" type="button" class="ghost">Clear OpenF1 cache</button>
+    <button id="closecache" type="button" class="ghost" style="margin-left:auto">Close</button>
+  </div>
+</dialog>
+<script>
+/* ===== Undercut / Pit Rejoin Simulator ===== */
+(function initUndercutSim() {
+  const labSec = document.querySelector('section[data-t="lab"][data-w="7"] .ctl');
+  if (!labSec) return;
+  const wrap = document.createElement("div");
+  wrap.className = "ctl";
+  wrap.style.marginTop = "6px";
+  wrap.innerHTML = `<label>Pit simulator <select id="simdrv"></select></label> <span id="simout" class="sub"></span>`;
+  labSec.after(wrap);
+
+  function updateSim() {
+    if (!LAB || !orderG.length) return;
+    const sel = $("simdrv");
+    if (!sel.options.length) {
+      sel.innerHTML = orderG.map(n => `<option value="${n}">${esc(code(n))}</option>`).join("");
+    }
+    const n = +sel.value, Lp = +$("lablap").value, loss = +$("labloss").value || 22;
+    const myGap = LAB.gap[n]?.[Lp];
+    if (myGap == null) { $("simout").textContent = "Car not running on this lap."; return; }
+    const rejoinGap = myGap + loss;
+    const ahead = LAB.ns
+      .filter(x => x !== n && LAB.gap[x]?.[Lp] != null && LAB.gap[x][Lp] <= rejoinGap)
+      .sort((a, b) => LAB.gap[b][Lp] - LAB.gap[a][Lp]);
+    const behind = LAB.ns
+      .filter(x => x !== n && LAB.gap[x]?.[Lp] != null && LAB.gap[x][Lp] > rejoinGap)
+      .sort((a, b) => LAB.gap[a][Lp] - LAB.gap[b][Lp]);
+    const projPos = ahead.length + 1;
+    const carAhead = ahead[0], carBehind = behind[0];
+    const cleanAir = !carAhead || (rejoinGap - LAB.gap[carAhead][Lp]) > 2.5;
+    $("simout").innerHTML = `Pitting on lap <b>${Lp}</b> rejoins in <b>P${projPos}</b>` +
+      (carAhead ? ` (${(rejoinGap - LAB.gap[carAhead][Lp]).toFixed(1)}s behind ${esc(code(carAhead))})` : " (lead)") +
+      (carBehind ? `, ${(LAB.gap[carBehind][Lp] - rejoinGap).toFixed(1)}s ahead of ${esc(code(carBehind))}` : "") +
+      ` — <b style="color:${cleanAir ? "var(--inter)" : "var(--soft)"}">${cleanAir ? "Clean air" : "Traffic risk"}</b>`;
+  }
+  $("simdrv").onchange = updateSim;
+  $("lablap").addEventListener("change", updateSim);
+  $("labloss").addEventListener("input", updateSim);
+  setInterval(updateSim, 1500);
+})();
+
+/* ===== Fuel-Corrected Wear Toggle in Race Pace ===== */
+(function initFuelToggle() {
+  const rpCtl = document.querySelector('section[data-t="racepace"] .ctl');
+  if (!rpCtl) return;
+  const lbl = document.createElement("label");
+  lbl.title = "Subtract ~0.035s per remaining lap from FastF1 lap times to isolate true tyre wear";
+  lbl.innerHTML = `<input type="checkbox" id="rpfuel"> Fuel-corrected`;
+  rpCtl.insertBefore(lbl, $("rpload"));
+  $("rpfuel").onchange = () => {
+    if (!FFL) return;
+    const useFuel = $("rpfuel").checked;
+    FFL.laps.forEach(l => {
+      if (l._raw_t === undefined) l._raw_t = l.t;
+      l.t = useFuel && l.t_fuel != null ? l.t_fuel : l._raw_t;
+    });
+    drawRP();
+  };
+})();
+
+/* ===== Team Radio On-Demand Transcription ===== */
+const origRenderRadio = renderRadio;
+renderRadio = function(r) {
+  origRenderRadio(r);
+  $("radio").querySelectorAll("p").forEach(p => {
+    const audio = p.querySelector("audio");
+    if (!audio) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "exp1";
+    btn.style.marginLeft = "8px";
+    btn.textContent = "Transcribe";
+    const out = document.createElement("div");
+    out.className = "sub";
+    out.style.marginTop = "4px";
+    btn.onclick = async () => {
+      btn.disabled = true;
+      out.textContent = "Transcribing via local server…";
+      try {
+        const res = await fetch(ffBase() + "/api/transcribe?" + new URLSearchParams({ url: audio.src }));
+        const j = await res.json();
+        if (!res.ok) throw new Error(j.error || "Transcription failed");
+        out.textContent = `“${j.text}”`;
+        out.style.color = "var(--text)";
+      } catch (e) {
+        out.textContent = e.message;
+        out.style.color = "var(--soft)";
+      } finally {
+        btn.disabled = false;
+      }
+    };
+    p.querySelector("b")?.after(btn);
+    p.appendChild(out);
+  });
+};
+
+/* ===== Live Session Polling & Cache Manager ===== */
+/* ===== Explicit Theme Switch ===== */
+const themeToggle=$("themetoggle");
+let selectedTheme="system";
+try{selectedTheme=localStorage.pitwallTheme||"system"}catch(e){}
+function applyTheme(theme){
+  selectedTheme=theme;
+  if(theme==="system"){
+    document.body.removeAttribute("data-theme");
+  }else{
+    document.body.dataset.theme=theme;
+  }
+  themeToggle.textContent=theme==="dark"?"Dark theme":theme==="light"?"Light theme":"System theme";
+  themeToggle.title="Colour theme: "+theme+" (click to switch)";
+  try{localStorage.pitwallTheme=theme}catch(e){}
+}
+applyTheme(selectedTheme);
+themeToggle.onclick=()=>{
+  const next=selectedTheme==="system"?"light":selectedTheme==="light"?"dark":"system";
+  applyTheme(next);
+};
+
+let liveTimer = null;
+$("livepoll").onchange = () => {
+  clearInterval(liveTimer);
+  if (!$("livepoll").checked) { st(""); return; }
+  st("Live mode active: polling OpenF1 every 8 seconds…");
+  liveTimer = setInterval(async () => {
+    const key = $("session").value;
+    if (!key || !D.done) return;
+    try {
+      const q = { session_key: key };
+      for (const ep of ["position", "race_control", "weather", "team_radio"]) {
+        for (const k of OCACHE.keys()) if (k.startsWith(ep + "?")) OCACHE.delete(k);
+      }
+      D.pos = await get("position", q);
+      D.rc = await get("race_control", q);
+      D.wx = await get("weather", q);
+      D.radio = await opt("team_radio", q);
+      renderResults(); renderFeed(D.rc); renderWx(D.wx); renderRadio(D.radio);
+      st("Live updated at " + new Date().toLocaleTimeString());
+    } catch (e) {}
+  }, 8000);
+};
+
+$("cachebtn").onclick = async () => {
+  $("cachedlg").showModal();
+  try {
+    const j = await (await fetch(ffBase() + "/api/cache")).json();
+    $("cachestats").textContent = `Disk usage: ${j.size_mb} MB · FastF1 files: ${j.fastf1_files} · OpenF1 cached: ${j.openf1_cached} · Radio transcripts: ${j.radio_transcribed}` +
+      (j.active_jobs.length ? ` · Active loads: ${j.active_jobs.join(", ")}` : "");
+  } catch (e) {
+    $("cachestats").textContent = "Local FastF1 server not reachable.";
+  }
+};
+$("closecache").onclick = () => $("cachedlg").close();
+$("clearof1").onclick = async () => {
+  await fetch(ffBase() + "/api/cache/clear", { method: "POST" });
+  OCACHE.clear();
+  $("cachebtn").click();
+};
+const prewarm = async (telemetry) => {
+  await fetch(ffBase() + "/api/cache/prewarm", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...ffParams(), telemetry }),
+  });
+  $("cachebtn").click();
+};
+$("prewarmlaps").onclick = () => prewarm(false);
+$("prewarmtel").onclick = () => prewarm(true);
+
+/* ===== Keyboard Shortcuts ===== */
+document.addEventListener("keydown", e => {
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+  if (e.code === "Space" && activeTab === "replay" && !$("tplay").disabled) {
+    e.preventDefault();
+    $("tplay").click();
+  } else if (e.code === "ArrowRight" && activeTab === "replay" && trk) {
+    cur = Math.min(trk.t1 - trk.t0, cur + 2000); draw();
+  } else if (e.code === "ArrowLeft" && activeTab === "replay" && trk) {
+    cur = Math.max(0, cur - 2000); draw();
+  } else if (e.key >= "1" && e.key <= "9") {
+    const tabs = [...document.querySelectorAll("#tabs button:not([hidden])")];
+    const target = tabs[+e.key - 1];
+    if (target) target.click();
+  }
+});
+</script>
+<script>
+/* ===== Isolated feature tab ===== */
+let featureLapData=null;
+let featureRadioText={},featureRadioRows=[],featureRadioSession="",featureRadioHydration=Promise.resolve();
+
+function featureReport(message,error){
+  const node=$("featurestatus");node.textContent=message||"";node.style.color=error?"var(--soft)":"";
+}
+function renderFeaturePace(){
+  const box=$("featurepace");
+  if(!PB){box.innerHTML="<tr><td>Load a session to calculate sector and speed-trap deltas.</td></tr>";return}
+  const keys=["lap","s1","s2","s3","ideal","i1","i2","st"],labels=["Best lap","S1","S2","S3","Ideal","I1 km/h","I2 km/h","Finish km/h"],times=new Set(["lap","s1","s2","s3","ideal"]),showGaps=$("featureheat").checked;
+  const header="<tr><th>Driver</th>"+labels.map(label=>`<th class=r>${label}</th>`).join("")+"</tr>";
+  const rows=PB.ns.map(number=>{
+    const row=PB.by[number],cells=keys.map(key=>{
+      const value=row[key],best=PB.ob[key];
+      if(value==null||best==null)return'<td class=r>–</td>';
+      if(!showGaps)return `<td class=r>${times.has(key)?value.toFixed(3):Math.round(value)}</td>`;
+      const delta=times.has(key)?value-best:best-value;
+      const max=Math.max(.001,...PB.ns.map(n=>PB.by[n][key]==null?0:Math.abs(times.has(key)?PB.by[n][key]-best:best-PB.by[n][key])));
+      const alpha=.1+.45*Math.min(1,Math.max(0,delta/max));
+      const color=delta<=0?"rgba(63,185,80,.3)":`rgba(232,51,58,${alpha})`;
+      return `<td class=r style="background:${color}">${delta<=0?"Best":times.has(key)?`+${delta.toFixed(3)} s`:`-${Math.round(delta)} km/h`}</td>`;
+    }).join("");
+    return `<tr><td><i class=team style="background:${col(+number)}"></i>${esc(code(+number))}</td>${cells}</tr>`;
+  }).join("");
+  box.innerHTML=header+rows;
+}
+
+function featurePaceRows(){
+  if($("featureboxsource").value==="fastf1")return featureLapData||[];
+  return ofLaps()||[];
+}
+function renderFeatureBoxplot(){
+  const svg=$("featurebox"),rows=featurePaceRows().filter(row=>row.t!=null&&row.acc),groups={};
+  rows.forEach(row=>(groups[row.d]||(groups[row.d]=[])).push(row.t));
+  const names=Object.keys(groups).sort((a,b)=>a.localeCompare(b));
+  if(!names.length){svg.innerHTML='<text x="20" y="35">No clean race-pace samples available.</text>';return}
+  const W=1200,H=600,L=78,R=20,T=24,B=40,values=names.flatMap(name=>groups[name]),min=Math.min(...values),max=Math.max(...values);
+  const X=value=>L+(value-min)/(max-min||1)*(W-L-R),dy=(H-T-B)/names.length;
+  const quantile=(array,q)=>{const index=(array.length-1)*q,low=Math.floor(index),high=Math.ceil(index);return array[low]+(array[high]-array[low])*(index-low)};
+  let svgText="";
+  for(let i=0;i<=4;i++){const value=min+(max-min)*i/4,x=X(value);svgText+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="var(--line)"/><text x="${x}" y="${H-10}" text-anchor="middle">${value.toFixed(1)} s</text>`}
+  names.forEach((name,index)=>{
+    const values=groups[name].sort((a,b)=>a-b),y=T+dy*(index+.5),q1=quantile(values,.25),median=quantile(values,.5),q3=quantile(values,.75),minLap=values[0],maxLap=values[values.length-1],color=col(Object.keys(drivers).find(n=>code(+n)===name)||0);
+    svgText+=`<text x="${L-8}" y="${y+4}" text-anchor="end">${esc(name)}</text><line x1="${X(minLap)}" x2="${X(maxLap)}" y1="${y}" y2="${y}" stroke="${color}" stroke-width="2"/><line x1="${X(minLap)}" x2="${X(minLap)}" y1="${y-5}" y2="${y+5}" stroke="${color}" stroke-width="2"/><line x1="${X(maxLap)}" x2="${X(maxLap)}" y1="${y-5}" y2="${y+5}" stroke="${color}" stroke-width="2"/><rect x="${X(q1)}" y="${y-7}" width="${Math.max(1,X(q3)-X(q1))}" height="14" fill="${color}" fill-opacity=".35" stroke="${color}" stroke-width="2"><title>${esc(name)}: min ${minLap.toFixed(3)}, Q1 ${q1.toFixed(3)}, median ${median.toFixed(3)}, Q3 ${q3.toFixed(3)}, max ${maxLap.toFixed(3)}</title></rect><line x1="${X(median)}" x2="${X(median)}" y1="${y-7}" y2="${y+7}" stroke="${color}" stroke-width="3"/><text x="${X(median)}" y="${y-9}" text-anchor="middle" style="font-size:10px">${median.toFixed(2)}</text>`;
+  });
+  svg.innerHTML=svgText;
+}
+async function loadFeatureLapData(){
+  if($("featureboxsource").value==="openf1"){renderFeatureBoxplot();return}
+  $("featureboxload").disabled=true;
+  try{
+    const data=await ffGet("/api/laps",ffParams(),seconds=>$("featurebox").setAttribute("aria-label",`FastF1 loading laps (${seconds}s)`));
+    featureLapData=data.laps||[];renderFeatureBoxplot();
+  }catch(error){featureReport(error.message,true)}
+  finally{$("featureboxload").disabled=false}
+}
+
+function renderFeatureAudit(){
+  const pits=D.pits||[],pairs=[];
+  pits.forEach(pit=>{
+    const t=Date.parse(pit.date),lap=+pit.lap_number;
+    if(!Number.isFinite(t)||!Number.isFinite(lap))return;
+    pits.forEach(rival=>{
+      if(rival===pit||rival.driver_number===pit.driver_number)return;
+      const rivalLap=+rival.lap_number,deltaMs=Math.abs(Date.parse(rival.date)-t);
+      if(!Number.isFinite(rivalLap)||!Number.isFinite(deltaMs)||Math.abs(rivalLap-lap)>3||deltaMs>4000)return;
+      const inA=laps.find(row=>row.driver_number===pit.driver_number&&row.lap_number===lap)?.lap_duration;
+      const inB=laps.find(row=>row.driver_number===rival.driver_number&&row.lap_number===rivalLap)?.lap_duration;
+      const outA=laps.find(row=>row.driver_number===pit.driver_number&&row.lap_number===lap+1)?.lap_duration;
+      const outB=laps.find(row=>row.driver_number===rival.driver_number&&row.lap_number===rivalLap+1)?.lap_duration;
+      if([inA,inB,outA,outB].some(value=>value==null))return;
+      const inDelta=inA-inB,outDelta=outA-outB,net=-(inDelta+outDelta);
+      const verdict=net>.15?(lap<rivalLap?"Undercut gained":"Overcut gained"):net<-.15?(lap<rivalLap?"Undercut lost":"Overcut lost"):"No clear net gain";
+      pairs.push({pit,rival,lap,rivalLap,inDelta,outDelta,net,verdict,key:`${pit.driver_number}:${rival.driver_number}:${lap}`});
+    });
+  });
+  const list=[...new Map(pairs.map(item=>[item.key,item])).values()].sort((a,b)=>a.lap-b.lap);
+  $("featureaudit").innerHTML=list.length?'<table><tr><th>Lap</th><th>Driver vs rival</th><th class=r>In-lap delta</th><th class=r>Out-lap delta</th><th class=r>Net gained</th><th>Verdict</th></tr>'+list.map(item=>`<tr><td>${item.lap} / ${item.rivalLap}</td><td><i class=team style="background:${col(item.pit.driver_number)}"></i>${esc(code(item.pit.driver_number))} vs ${esc(code(item.rival.driver_number))}</td><td class=r>${item.inDelta>0?"+":""}${item.inDelta.toFixed(3)} s</td><td class=r>${item.outDelta>0?"+":""}${item.outDelta.toFixed(3)} s</td><td class=r>${item.net>0?"+":""}${item.net.toFixed(3)} s</td><td>${esc(item.verdict)}</td></tr>`).join("")+'</table><div class="sub">Positive lap deltas mean the pitting driver was slower; comparison includes the in-lap and out-lap.</div>':'<p class="sub">No rival pit-stop pair found within 3 laps and 4 seconds with usable in-lap and out-lap times.</p>';
+}
+
+function renderFeatureSimulator(){
+  const driversSelect=$("featuresimdriver"),lapSelect=$("featuresimlap");
+  if(!driversSelect.options.length)driversSelect.innerHTML=orderG.map(number=>`<option value="${number}">${esc(code(number))}</option>`).join("");
+  const maxLap=Math.max(1,...laps.map(row=>row.lap_number||1)),selectedLap=+lapSelect.value||1;
+  if(!lapSelect.options.length)lapSelect.innerHTML=Array.from({length:maxLap},(_,index)=>`<option value="${index+1}">${index+1}</option>`).join("");
+  const n=+driversSelect.value,lap=Math.min(selectedLap,maxLap),loss=+$("featuresimloss").value||22,compound=$("featuresimcompound").value,all=ofLaps()||[];
+  const models={};
+  all.filter(row=>row.c&&row.age!=null&&row.t!=null&&row.acc).forEach(row=>(models[row.c]||(models[row.c]=[])).push(row));
+  const fit={};
+  Object.entries(models).forEach(([name,rows])=>{
+    const x=rows.map(row=>row.age),y=rows.map(row=>row.t),count=x.length,sx=x.reduce((a,v)=>a+v,0),sy=y.reduce((a,v)=>a+v,0),den=count*x.reduce((a,v)=>a+v*v,0)-sx*sx;
+    fit[name]={pace:sy/count,slope:count>=4&&den?Math.max(0,(count*x.reduce((a,v,i)=>a+v*y[i],0)-sx*sy)/den):0};
+  });
+  if(!LAB||LAB.gap[n]?.[lap]==null||!fit[compound]){$("featuresimout").textContent="Load a session with lap and tyre data to project a compound rejoin.";return}
+  const current=LAB.gap[n][lap],targetPace=fit[compound].pace;
+  const projection=extra=>{
+    const field=LAB.ns.map(car=>{
+      const gap=LAB.gap[car]?.[lap];if(gap==null)return null;
+      if(car===n)return{car,time:gap+loss+extra*(targetPace+fit[compound].slope*extra/2)};
+      const recent=all.filter(row=>row.n===car&&row.lap<=lap&&row.t!=null).sort((a,b)=>b.lap-a.lap)[0];
+      const model=recent&&fit[recent.c],pace=model?model.pace+model.slope*(recent.age||0):targetPace;
+      return{car,time:gap+extra*pace};
+    }).filter(Boolean).sort((a,b)=>a.time-b.time);
+    const me=field.findIndex(row=>row.car===n),leader=field[0]?.time;
+    return `P${me<0?"–":me+1}${leader==null?"":` · ${Math.max(0,field[me].time-leader).toFixed(1)} s gap`}`;
+  };
+  const rejoin=current+loss,bestGap=Math.min(...LAB.ns.map(car=>LAB.gap[car]?.[lap]).filter(gap=>gap!=null));
+  const position=LAB.ns.filter(car=>car!==n&&LAB.gap[car]?.[lap]!=null&&LAB.gap[car][lap]<rejoin).length+1;
+  $("featuresimout").textContent=`Rejoin P${position} · ${(rejoin-bestGap).toFixed(1)} s gap. +5 laps: ${projection(5)}. +10 laps: ${projection(10)}. Fresh ${compound} pace and wear use field lap-time slopes; traffic, future stops and cautions are excluded.`;
+}
+
+function renderFeatureRadio(){
+  const box=$("radio");box.textContent="";
+  (D.radio||[]).slice().reverse().forEach(item=>{
+    const row=document.createElement("p"),time=document.createElement("time"),driver=document.createElement("b"),audio=document.createElement("audio"),transcript=document.createElement("div");
+    const transcriptText=featureRadioText[item.recording_url]||"";
+    row.className="feature-radio-row";time.textContent=`Lap ${lapAt(item.driver_number,item.date)||"?"}, ${clock(item.date)}`;
+    driver.textContent=code(item.driver_number);driver.style.color=col(item.driver_number);
+    audio.controls=true;audio.preload="none";audio.src=item.recording_url;
+    row.append(time,driver,audio);
+    if(transcriptText){transcript.className="sub";transcript.textContent=transcriptText;row.appendChild(transcript)}
+    box.appendChild(row);
+  });
+  if(!D.radio?.length)box.innerHTML='<p class="sub">No team radio for this session.</p>';
+  applyFeatureRadioSearch();syncFeatureRadioContext();
+}
+function syncFeatureRadioContext(){
+  featureRadioRows=(D.radio||[]).map(item=>({
+    driver_number:item.driver_number,lap_number:lapAt(item.driver_number,item.date)||null,date:item.date,
+    text:featureRadioText[item.recording_url]||""
+  })).filter(item=>item.text).slice(0,300);
+}
+function applyFeatureRadioSearch(){
+  const query=$("featureRadioSearch").value.trim().toLowerCase();
+  $("radio").querySelectorAll(".feature-radio-row").forEach(row=>row.hidden=!!query&&!row.textContent.toLowerCase().includes(query));
+}
+async function hydrateFeatureRadio(){
+  const current=token,list=D.radio||[];
+  if(featureRadioSession===$("session").value)return;
+  featureRadioSession=$("session").value;
+  featureRadioText={};
+  if(!list.length){renderFeatureRadio();return}
+  try{
+    const response=await fetch(ffBase()+"/api/transcribe/cached");
+    if(!response.ok)throw new Error(`Cached transcript lookup failed (HTTP ${response.status}).`);
+    const cached=await response.json();if(current!==token)return;
+    (cached.transcripts||[]).forEach(item=>{if(item.url&&item.text)featureRadioText[item.url]=item.text});
+    await Promise.all(list.filter(item=>item.recording_url&&!featureRadioText[item.recording_url]).map(async item=>{
+      const result=await fetch(ffBase()+"/api/transcribe/cached?"+new URLSearchParams({url:item.recording_url}));
+      if(!result.ok)return;
+      const body=await result.json();if(body.cached&&body.text)featureRadioText[item.recording_url]=body.text;
+    }));
+    if(current===token)renderFeatureRadio();
+  }catch(error){$("featureRadioStatus").textContent=error.message;renderFeatureRadio()}
+}
+async function transcribeAllFeatureRadio(){
+  const button=$("featureTranscribeAll"),list=D.radio||[],current=token;
+  button.disabled=true;$("featureRadioStatus").textContent="Transcribing recordings sequentially…";
+  try{
+    for(let index=0;index<list.length;index++){
+      if(current!==token)return;
+      const item=list[index],url=item.recording_url;
+      if(!url||featureRadioText[url])continue;
+      $("featureRadioStatus").textContent=`Transcribing ${index+1} of ${list.length}…`;
+      const response=await fetch(ffBase()+"/api/transcribe?"+new URLSearchParams({url}));
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"Radio transcription failed.");
+      featureRadioText[url]=data.text;syncFeatureRadioContext();
+    }
+    renderFeatureRadio();$("featureRadioStatus").textContent="Cached transcripts are available.";
+  }catch(error){$("featureRadioStatus").textContent=error.message}
+  finally{button.disabled=false}
+}
+
+const featureBaseDrawTM=drawTM;
+drawTM=function(){
+  featureBaseDrawTM();
+  if(!TM)return;
+  const rows=[...$("tmstats").querySelectorAll("tr")],hasDRS=[TM.A,TM.B].filter(Boolean).some(driver=>driver.pts.some(point=>point.d!=null&&point.d>0));
+  const stats=rows.find(row=>row.cells[0]?.textContent==="DRS open");
+  if(stats)stats.style.opacity=hasDRS?"":".4";
+};
+const featureBaseReplayDraw=draw;
+draw=function(){
+  featureBaseReplayDraw();
+  const headers=$("ttab").querySelectorAll("th");
+  if(!headers.length)return;
+  const active=Object.values(trk?.car||{}).some(rows=>rows.some(row=>row.d!=null&&row.d>0)),index=headers.length-1;
+  headers[index].style.opacity=active?"":".4";
+  if(!active)headers[index].title="DRS data unavailable or inactive in this session";
+  $("ttab").querySelectorAll("tr").forEach(row=>{if(row.cells[index])row.cells[index].style.opacity=active?"":".4"});
+};
+const featureBaseLoadSession=loadSession;
+loadSession=async function(){
+  featureLapData=null;featureRadioText={};featureRadioRows=[];featureRadioSession="";
+  await featureBaseLoadSession();
+  if(!D.done)return;
+  renderFeaturePace();renderFeatureAudit();renderFeatureSimulator();renderFeatureRadio();
+  featureRadioHydration=hydrateFeatureRadio();
+  if(activeTab==="features")prepareFeatureTab();
+};
+const featureBaseShowTab=showTab;
+showTab=function(tab){
+  featureBaseShowTab(tab);
+  if(tab==="features")prepareFeatureTab();
+};
+function prepareFeatureTab(){
+  if(!D.done){featureReport("Waiting for the selected session to finish loading.");return}
+  featureReport("");
+  renderFeaturePace();renderFeatureAudit();renderFeatureSimulator();renderFeatureBoxplot();
+  if(featureRadioSession!==$("session").value)featureRadioHydration=hydrateFeatureRadio();
+}
+
+$("featureheat").onchange=renderFeaturePace;
+$("featureboxsource").onchange=()=>{if($("featureboxsource").value==="openf1")renderFeatureBoxplot()};
+$("featureboxload").onclick=loadFeatureLapData;
+$("featurecompare").onclick=()=>{
+  const top=(D.res||[]).slice().sort((a,b)=>(a.position??99)-(b.position??99)).slice(0,2).map(row=>row.driver_number);
+  if(top.length<2){featureReport("Two classified drivers are required to compare.",true);return}
+  $("cmpA").value=top[0];$("cmpB").value=top[1];drawCompare();showTab("compare");
+};
+$("featuretelemetry").onclick=()=>{
+  const top=(D.res||[]).slice().sort((a,b)=>(a.position??99)-(b.position??99)).slice(0,2).map(row=>row.driver_number);
+  if(!top.length){featureReport("No classified drivers are available.",true);return}
+  $("tmA").value=top[0];if(top[1])$("tmB").value=top[1];showTab("telemetry");loadTM();
+};
+$("featureboxsource").addEventListener("change",renderFeatureBoxplot);
+$("featuresimdriver").onchange=renderFeatureSimulator;$("featuresimlap").onchange=renderFeatureSimulator;
+$("featuresimloss").oninput=renderFeatureSimulator;$("featuresimcompound").onchange=renderFeatureSimulator;
+$("featureRadioSearch").oninput=applyFeatureRadioSearch;
+$("featureTranscribeAll").onclick=transcribeAllFeatureRadio;
+$("clearof1").addEventListener("click",()=>openf1DbClear());
+if(HS.t==="features")showTab("features");
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+fastf1
+Flask
+Flask-Cors
+gunicorn
+numpy
+pandas
+requests

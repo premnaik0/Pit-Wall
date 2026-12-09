@@ -1,0 +1,18 @@
+[Unit]
+Description=Pit Wall FastF1 dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/pit-wall
+Environment="PORT=8000"
+ExecStart=/home/ubuntu/pit-wall/.venv/bin/gunicorn fastf1_server:app --bind 127.0.0.1:8000 --workers 1 --threads 4 --timeout 600
+Restart=on-failure
+RestartSec=5
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target
