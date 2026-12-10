@@ -112,7 +112,7 @@ section>h2{padding-right:130px}
 .prof a{color:var(--wet)}
 #themetoggle{white-space:nowrap}
 .ai-output{flex:0 1 220px;min-height:120px;max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:4px;font:16px/1.55 Barlow,system-ui,sans-serif}
-.racefacts{flex:none;margin-top:8px}.racefacts h3{margin:0;color:var(--mute);font-size:13px;font-weight:500}.racefacts .rep{max-height:150px;overflow:auto;margin-top:6px}
+.racefacts{flex:none;margin-top:8px}.racefacts h3{margin:0;color:var(--mute);font-size:13px;font-weight:500}.racefacts .rep{margin-top:6px}
 .chatlog{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:4px}
 .telemetry-debrief{max-height:220px;overflow:auto;margin:0 0 10px}.telemetry-debrief h3{margin:0 0 4px;color:var(--mute);font-size:13px;font-weight:500}.telemetry-debrief pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;font:14px/1.5 Barlow,system-ui,sans-serif}
 body[data-theme="light"]{--bg:#f2f3f5;--panel:#fff;--line:#d9dce1;--text:#16181c;--mute:#5d6572;--hard:#9aa0aa}
@@ -135,6 +135,45 @@ img.tlogo{background:#fff;padding:2px 4px;width:34px}
 .feature-radio{flex:1;min-height:0}
 @media(max-width:900px){.feature-grid{display:block}.feature-card{margin-bottom:10px;min-height:320px}}
 @media(max-width:900px){body{height:auto;overflow:auto}main{display:block;flex:none}main>section{margin-bottom:10px;height:70vh}}
+@media(max-width:900px){
+  body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding:0 10px 10px}
+  header{align-items:flex-start}
+  .pick{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pick select{width:100%;min-width:0}
+  .tabrow{align-items:stretch;flex-direction:column;gap:8px}
+  #tabs{width:100%;flex-wrap:nowrap;overflow-x:auto;padding:2px 0 6px}
+  #tabs button{flex:none;min-height:40px;padding:7px 12px}
+  .rightbox{justify-content:space-between;flex-wrap:wrap}
+  .status{text-align:left;overflow-wrap:anywhere}
+  main>section{height:auto;min-height:260px;max-height:72vh;max-height:72dvh}
+  section>h2{padding-right:105px}
+  .tmwrap{display:flex;flex-direction:column}
+  .tmwrap>.scroll{min-height:220px;max-height:45vh;max-height:45dvh}
+  .trk{display:flex;flex-direction:column}
+  .trk>#tmap{height:min(60vw,320px);min-height:240px;flex:none}
+  .trk>.scroll{height:auto;max-height:42vh;max-height:42dvh}
+  .racefacts-panel{min-height:0;max-height:none}
+  .ctl{align-items:flex-start}
+  .ctl label{max-width:100%;flex-wrap:wrap}
+  .ctl input[type=range]{min-width:100px}
+}
+@media(max-width:520px){
+  body{padding-right:8px;padding-left:8px}
+  h1{font-size:28px}
+  .banner{align-items:flex-start;padding:8px}
+  .bn{gap:8px}
+  .bn h2{font-size:18px}
+  .circ{height:44px}
+  section{padding:8px}
+  section>h2{font-size:19px;padding-right:82px}
+  .exp{right:8px;gap:4px}
+  .exp button,.exp1{padding:5px 8px;min-height:36px}
+  .ctl{gap:8px}
+  .ctl label{gap:4px}
+  select{min-width:0;max-width:100%}
+  .chip{min-height:36px}
+  .prof img{width:84px;height:112px}
+}
 </style>
 </head>
 <body>
@@ -144,7 +183,7 @@ img.tlogo{background:#fff;padding:2px 4px;width:34px}
     <select id="year" aria-label="Season"></select>
     <select id="meeting" aria-label="Grand Prix"></select>
     <select id="session" aria-label="Session"></select>
-    <label class="ffbox" title="Address of fastf1_server.py">FastF1 <input id="ffurl" value="" placeholder="same origin" aria-label="FastF1 server address"><span id="ffdot" class="off" title="FastF1 server not checked yet"></span></label>
+    <span class="ffbox" title="FastF1 server status">FastF1 <span id="ffdot" class="off" title="FastF1 server not checked yet"></span></span>
     <label class="ffbox" title="Send OpenF1 requests through fastf1_server.py, which saves answers on disk and paces requests for you"><input type="checkbox" id="ffcache" checked> Cache</label>
     <label class="ffbox" title="Poll OpenF1 every 8 seconds during a live session"><input type="checkbox" id="livepoll"> Live</label>
     <button id="cachebtn" type="button" class="exp1" title="Inspect or pre-warm FastF1 cache">Cache info</button>
@@ -210,7 +249,7 @@ img.tlogo{background:#fff;padding:2px 4px;width:34px}
     <div class="ctl"><label>Show <select id="seamode"><option value="drivers">Drivers</option><option value="teams">Constructors</option></select></label><span id="seainfo" class="sub"></span></div>
     <div class="chips" id="seachips"></div>
     <div class="scroll fill"><svg id="seachart" viewBox="0 0 900 380" role="img" aria-label="Championship points after each round"></svg></div></section>
-  <section data-t="report" data-w="5"><h2>Race facts</h2><div class="racefacts"><div id="repbody" class="rep"></div></div></section>
+  <section data-t="report" data-w="5" class="racefacts-panel"><h2>Race facts</h2><div class="racefacts"><div id="repbody" class="rep"></div></div></section>
   <section data-t="report" data-w="7"><h2>Teammate head-to-head</h2><div class="scroll"><table id="h2h"></table></div></section>
   <section data-t="lab" data-w="12"><h2>Race trace</h2>
     <div class="ctl"><label>Chart <select id="labmode"><option value="pos">Position by lap</option><option value="gap">Gap to leader</option></select></label><span class="sub">Click driver buttons to highlight them. Yellow bands are safety car periods and blue bands are virtual safety cars.</span></div>
@@ -990,7 +1029,7 @@ async function loadProfile(n){
 }
 
 /* ===== FastF1 (via the local fastf1_server.py) ===== */
-const ffBase=()=>($("ffurl").value||((location.protocol==="http:"||location.protocol==="https:")?location.origin:"http://localhost:5000")).trim().replace(/\/+$/,"");
+const ffBase=()=>((location.protocol==="http:"||location.protocol==="https:")?location.origin:"http://localhost:5000");
 const ffParams=()=>{const m=MEET.find(x=>x.meeting_key==$("meeting").value),s=SESS.find(x=>x.session_key==$("session").value);return{year:$("year").value,gp:m?m.meeting_name:"",session:s?s.session_name:""}};
 async function ffGet(path,params,onWait){
   const t0=Date.now(),me=token;
@@ -1567,9 +1606,8 @@ const reRes=()=>{if(D.res)renderResults()};
 $("grid").onclick=e=>{const el=e.target.closest("[data-k]");if(!el)return;const k=el.dataset.k;if(resS.k===k)resS.d*=-1;else{resS.k=k;resS.d=RES_DIR[k]}syncRes();reRes()};
 $("ressort").onchange=e=>{resS.k=e.target.value;resS.d=RES_DIR[resS.k];syncRes();reRes()};
 $("resdir").onclick=()=>{resS.d*=-1;syncRes();reRes()};
-try{if(localStorage.ffurl)$("ffurl").value=localStorage.ffurl;const cachePreference=localStorage.getItem("ffcache");if(cachePreference!==null)$("ffcache").checked=cachePreference==="1"}catch(e){}
+try{const cachePreference=localStorage.getItem("ffcache");if(cachePreference!==null)$("ffcache").checked=cachePreference==="1"}catch(e){}
 $("ffcache").onchange=()=>{try{localStorage.ffcache=$("ffcache").checked?"1":"0"}catch(e){}ffCheck();$("ffcache").checked&&st("Cache on: OpenF1 requests now go through the local server.")};
-$("ffurl").onchange=()=>{try{localStorage.ffurl=$("ffurl").value}catch(e){}ffCheck()};
 ffCheck();syncRP();
 initExport();
 const rePits=()=>renderPits(D.pits||[]);
