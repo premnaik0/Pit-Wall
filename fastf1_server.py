@@ -10,6 +10,17 @@ Setup (Python 3.9+):
 Run:
     python fastf1_server.py
     Open http://127.0.0.1:5000/ in your browser.
+
+F1TV sign-in:
+    Current FastF1 versions sign in to a Formula 1 account (an active F1TV subscription is
+    needed) before they download session data. Without a stored login FastF1 waits for a
+    username and password typed into this window, which looks like a freeze. To sign in
+    without typing, set these before starting the server (they are read from the environment
+    and never written to disk by this file):
+        Windows (cmd):   set F1_USERNAME=you@example.com   and   set F1_PASSWORD=...
+        Mac or Linux:    export F1_USERNAME=you@example.com   and   export F1_PASSWORD=...
+    On Render or EC2, add them as secret environment variables, never in the repository.
+    Set PITWALL_SKIP_AUTH_CHECK=1 to turn the sign-in check off.
 """
 import glob
 import hashlib
@@ -50,6 +61,67 @@ JOBS = {}
 JOBS_LOCK = threading.Lock()
 _whisper_model = None
 _whisper_lock = threading.Lock()
+def _f1account():
+    try:
+        from fastf1.internals import f1account
+        return f1account
+    except Exception:
+        return None
+
+
+def auth_status():
+    """Whether FastF1 has a valid F1 account token. known is False when it can't be told."""
+    acct = _f1account()
+    if acct is None:
+        return {"required": False, "signed_in": True, "known": True,
+                "detail": "This FastF1 version does not ask for an F1TV sign-in."}
+    try:
+        token = acct.token_manager.get_stored()
+        valid = bool(token is not None and token.is_valid())
+    except Exception as e:
+        return {"required": True, "signed_in": False, "known": False,
+                "detail": f"Could not check the F1TV sign-in ({e})."}
+    if valid:
+        return {"required": True, "signed_in": True, "known": True, "detail": "Signed in to F1TV."}
+    return {"required": True, "signed_in": False, "known": True,
+            "detail": "Not signed in to F1TV. Set F1_USERNAME and F1_PASSWORD, then restart the server."}
+
+
+_signin_error = None
+
+
+def try_sign_in():
+    """Sign in with F1_USERNAME and F1_PASSWORD from the environment. Nothing is stored here;
+    FastF1 keeps its own token. Never prompts, so it can't freeze the server."""
+    global _signin_error
+    acct = _f1account()
+    if acct is None or auth_status()["signed_in"]:
+        return
+    if not (os.environ.get("F1_USERNAME") and os.environ.get("F1_PASSWORD")):
+        return
+    try:
+        acct.get_token(force_renew=True, method="password")
+        _signin_error = None
+    except Exception as e:
+        _signin_error = str(e) or e.__class__.__name__
+        print("F1TV sign-in failed:", _signin_error)
+
+
+def auth_block():
+    """An error response when FastF1 would stop to ask for a login, otherwise None."""
+    if os.environ.get("PITWALL_SKIP_AUTH_CHECK") == "1":
+        return None
+    st = auth_status()
+    if st["signed_in"] or not st["known"]:
+        return None
+    try_sign_in()
+    st = auth_status()
+    if st["signed_in"]:
+        return None
+    msg = st["detail"] + (f" Last sign-in attempt failed: {_signin_error}" if _signin_error else "")
+    return jsonify(error=msg, auth=st), 401
+
+
 def _run_job(key, job):
     year, gp, name, telemetry = key
     try:
@@ -64,6 +136,9 @@ def _run_job(key, job):
 
 def ensure(year, gp, name, telemetry):
     base = (int(year), gp, name)
+    blocked = auth_block()
+    if blocked is not None and not (JOBS.get(base + (True,)) or JOBS.get(base + (False,))):
+        return None, blocked
     if not telemetry:
         full = JOBS.get(base + (True,))
         if full and full["status"] == "ready":
@@ -181,7 +256,7 @@ def compute_dominance(lap_a, lap_b, n_segments=28):
 
 @app.get("/api/health")
 def health():
-    return jsonify(ok=True, fastf1=fastf1.__version__)
+    return jsonify(ok=True, fastf1=fastf1.__version__, auth=auth_status())
 
 
 @app.get("/api/telemetry")
@@ -504,6 +579,7 @@ def jolpica(p):
 
 
 def run_server():
+    try_sign_in()
     port = int(os.environ.get("PORT", 5000))
     print(f"FastF1 server running at http://localhost:{port}")
     app.run(host="127.0.0.1", port=port, threaded=True)
@@ -511,3 +587,9 @@ def run_server():
 
 if __name__ == "__main__":
     run_server()
+
+
+try:
+    try_sign_in()
+except Exception as _e:
+    print("F1TV sign-in check failed:", _e)

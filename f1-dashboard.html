@@ -175,6 +175,16 @@ img.tlogo{background:#fff;padding:2px 4px;width:34px}
   .prof img{width:84px;height:112px}
 }
 </style>
+<style id="xstyle">
+/* additions: new tabs, replay extras, live points panel */
+#xtmChart{width:100%;height:100%}
+.xbtns{position:absolute;top:8px;right:134px;display:flex;gap:6px}
+.xbtns button{background:none;border:1px solid var(--line);color:var(--mute);border-radius:4px;padding:2px 10px;font:inherit;font-size:13px;cursor:pointer}
+.xbtns button:hover{color:var(--text);border-color:var(--mute)}
+.xchamp{position:absolute;left:12px;top:96px;width:330px;max-height:62%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;box-shadow:0 6px 24px rgba(0,0,0,.45);z-index:5;font-size:13px}
+.xchamp td,.xchamp th{padding:2px 6px}
+#ffdot.warn{background:var(--med)}
+</style>
 </head>
 <body>
 <header>
@@ -191,7 +201,7 @@ img.tlogo{background:#fff;padding:2px 4px;width:34px}
   </div>
 </header>
 <div id="banner" class="banner"></div>
-<div class="tabrow"><nav id="tabs" aria-label="Dashboard views"><button type="button" data-t="overview">Overview</button><button type="button" data-t="report">Report</button><button type="button" data-t="qual" id="tabq" hidden>Qualifying</button><button type="button" data-t="strategy">Strategy</button><button type="button" data-t="lab">Strategy lab</button><button type="button" data-t="compare">Compare</button><button type="button" data-t="conditions">Conditions</button><button type="button" data-t="replay">Replay</button><button type="button" data-t="telemetry">Telemetry</button><button type="button" data-t="racepace">Race pace</button><button type="button" data-t="context">Context</button><button type="button" data-t="standings">Standings</button><button type="button" data-t="season">Season</button><button type="button" data-t="features">Features</button></nav><div class="rightbox"><button id="copylink" type="button" class="exp1" title="Copy a link to this exact view">Copy link</button><div id="status" class="status" role="status">Loading seasons…</div></div></div>
+<div class="tabrow"><nav id="tabs" aria-label="Dashboard views"><button type="button" data-t="overview">Overview</button><button type="button" data-t="report">Report</button><button type="button" data-t="qual" id="tabq" hidden>Qualifying</button><button type="button" data-t="strategy">Strategy</button><button type="button" data-t="lab">Strategy lab</button><button type="button" data-t="compare">Compare</button><button type="button" data-t="conditions">Conditions</button><button type="button" data-t="replay">Replay</button><button type="button" data-t="telemetry">Telemetry</button><button type="button" data-t="racepace">Race pace</button><button type="button" data-t="context">Context</button><button type="button" data-t="standings">Standings</button><button type="button" data-t="season">Season</button><button type="button" data-t="features">Quick analysis</button><button type="button" data-t="tyremodel">Tyre model</button><button type="button" data-t="lapmodel">Lap model</button></nav><div class="rightbox"><button id="copylink" type="button" class="exp1" title="Copy a link to this exact view">Copy link</button><div id="status" class="status" role="status">Loading seasons…</div></div></div>
 <main>
   <section data-t="overview" data-w="12"><h2>Results</h2>
     <div class="ctl"><label>Sort by <select id="ressort"><option value="pos">Position</option><option value="laps">Laps</option><option value="stops">Stops</option><option value="best">Best stop</option><option value="made">Passes made</option><option value="lost">Passes lost</option></select></label><button id="resdir" type="button" class="ghost">Ascending</button><span class="sub">You can also click the column headings.</span></div><div class="scroll"><table id="grid"></table></div></section>
@@ -277,7 +287,7 @@ img.tlogo{background:#fff;padding:2px 4px;width:34px}
     <div class="ctl"><label>Driver <select id="ctxdrv"></select></label></div><div id="ctxprof" class="scroll"></div>
     <div class="src">Photo and bio: Wikipedia (CC BY-SA). Career totals: Jolpica-F1.</div></section>
   <section data-t="features" data-w="12" id="featurepage" hidden>
-    <h2>Feature lab</h2>
+    <h2>Quick analysis</h2>
     <div class="sub" style="margin-bottom:8px">New analysis tools and visualizations live here; the original dashboard tabs retain their existing layout.</div>
     <div class="ctl">
       <button id="featurecompare" type="button" class="ghost">Compare top 2</button>
@@ -307,6 +317,17 @@ img.tlogo{background:#fff;padding:2px 4px;width:34px}
       </div>
     </div>
   </section>
+  <section data-t="tyremodel" data-w="7"><h2>Tyre wear model</h2>
+    <div class="ctl"><label>Driver <select id="xtmDrv"></select></label><label>Typical wear s/lap: soft <input id="xtmS" type="number" step="0.01" min="0" value="0.10" style="width:70px"></label><label>medium <input id="xtmM" type="number" step="0.01" min="0" value="0.06" style="width:70px"></label><label>hard <input id="xtmH" type="number" step="0.01" min="0" value="0.04" style="width:70px"></label><label>Uncertainty ± <input id="xtmSd" type="number" step="0.01" min="0.01" value="0.05" style="width:70px"></label></div>
+    <div class="scroll"><table id="xtmTab"></table></div></section>
+  <section data-t="tyremodel" data-w="5"><h2>Lap time against tyre age</h2>
+    <div id="xtmNote" class="sub" style="margin-bottom:6px"></div>
+    <div class="scroll fill"><svg id="xtmChart" viewBox="0 0 700 380" role="img" aria-label="Lap time against tyre age with fitted wear lines"></svg></div></section>
+  <section data-t="lapmodel" data-w="5"><h2>Lap-time model</h2><div id="xlmFit" class="scroll"></div></section>
+  <section data-t="lapmodel" data-w="7"><h2>Pit strategy simulator</h2>
+    <div class="ctl"><label>Driver <select id="xlmDrv"></select></label><label>Pit loss (s) <input id="xlmP" type="number" value="22" min="5" max="60" step="0.5" style="width:76px"></label><span id="xlmNote" class="sub"></span></div>
+    <div class="scroll"><table id="xlmTab"></table></div>
+    <div class="scroll fill"><svg id="xlmChart" viewBox="0 0 700 220" role="img" aria-label="Lap-by-lap time difference between the best two-stop and best one-stop"></svg></div></section>
 </main>
 <script>
 const API="https://api.openf1.org/v1/";
@@ -1600,7 +1621,7 @@ const syncPace=()=>{$("pacesort").value=paceS.k;$("pacedir").textContent=paceS.d
 $("pace").onclick=e=>{const el=e.target.closest("[data-k]");if(!el)return;const k=el.dataset.k;if(paceS.k===k)paceS.d*=-1;else{paceS.k=k;paceS.d=PACE_DIR[k]}syncPace();rePace()};
 $("pacesort").onchange=e=>{paceS.k=e.target.value;paceS.d=PACE_DIR[paceS.k];syncPace();rePace()};
 $("pacedir").onclick=()=>{paceS.d*=-1;syncPace();rePace()};
-showTab(["overview","report","qual","strategy","lab","compare","conditions","replay","telemetry","racepace","context","standings","season"].includes(HS.t)?HS.t:"overview");
+showTab(["overview","report","qual","strategy","lab","compare","conditions","replay","telemetry","racepace","context","standings","season","tyremodel","lapmodel"].includes(HS.t)?HS.t:"overview");
 function syncRes(){$("ressort").value=resS.k;$("resdir").textContent=resS.d>0?"Ascending":"Descending"}
 const reRes=()=>{if(D.res)renderResults()};
 $("grid").onclick=e=>{const el=e.target.closest("[data-k]");if(!el)return;const k=el.dataset.k;if(resS.k===k)resS.d*=-1;else{resS.k=k;resS.d=RES_DIR[k]}syncRes();reRes()};
@@ -2049,5 +2070,404 @@ $("featureTranscribeAll").onclick=transcribeAllFeatureRadio;
 $("clearof1").addEventListener("click",()=>openf1DbClear());
 if(HS.t==="features")showTab("features");
 </script>
+<script>
+/* ===== Additions: replay extras, live points, tyre model, F1TV status =====
+   Added as its own block so the rest of the page is untouched. It wraps draw() and buildMap()
+   (the one-lap Replay) and adds new tabs at the end of the tab row. */
+(function(){
+const SVGNS="http://www.w3.org/2000/svg";
+const mk=(tag,attrs,html)=>{const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(html!=null)e.innerHTML=html;return e};
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const fmtClock=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h+":"+String(m).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+const isRaceSession=()=>{const s=SESS.find(x=>x.session_key==$("session").value);return !!s&&/^race$/i.test(s.session_name)};
+
+/* ---------- 1. One-lap Replay extras: OUT, safety car marker, DRS zones, speed keys ---------- */
+let drsOn=true,poly=null,scKey=null,scList=[];
+function polyFor(ref){
+  const pts=trk.loc[ref].filter(p=>p.x||p.y),cum=[0];
+  for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y));
+  return{pts,cum,total:cum[cum.length-1]||1};
+}
+function nearestIdx(pl,x,y){let b=0,bd=Infinity;for(let i=0;i<pl.pts.length;i++){const dx=pl.pts[i].x-x,dy=pl.pts[i].y-y,d=dx*dx+dy*dy;if(d<bd){bd=d;b=i}}return b}
+function aheadIdx(pl,i,dist){const target=(pl.cum[i]+dist)%pl.total;for(let j=0;j<pl.cum.length;j++)if(pl.cum[j]>=target)return j;return i}
+function afterMap(ref){
+  const svg=$("tmap");poly=polyFor(ref);
+  const hit=new Set();
+  Object.keys(trk.car).forEach(n=>{const loc=trk.loc[n]||[];(trk.car[n]||[]).forEach(c=>{if(c.d>=10){const l=near(loc,c.t,600);if(l&&(l.x||l.y))hit.add(nearestIdx(poly,l.x,l.y))}})});
+  const idx=[...hit].sort((a,b)=>a-b),runs=[];
+  idx.forEach(i=>{const r=runs[runs.length-1];if(r&&i-r[1]<=4)r[1]=i;else runs.push([i,i])});
+  let d="";
+  runs.filter(r=>r[1]-r[0]>=3).forEach(r=>{for(let i=r[0];i<=r[1];i++){const [x,y]=proj(poly.pts[i]);d+=(i===r[0]?"M":"L")+x.toFixed(1)+" "+y.toFixed(1)}});
+  const g=mk("g",{id:"xdrs"},d?`<path d="${d}" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="686" y="452" text-anchor="end" style="font-size:11px">DRS zones (press D to hide)</text>`:"");
+  g.style.pointerEvents="none";g.style.display=drsOn?"":"none";
+  const heat=$("heat");if(heat&&heat.parentNode)heat.parentNode.insertBefore(g,heat.nextSibling);else svg.appendChild(g);
+  const sc=mk("g",{id:"xsc"},`<circle r="9" fill="#f5a623" stroke="#fff" stroke-width="2"/><text y="3.5" text-anchor="middle" style="fill:#000;stroke:none;font-size:9px;font-weight:700">SC</text>`);
+  sc.style.display="none";sc.style.pointerEvents="none";
+  const first=svg.querySelector("g[data-n]");svg.insertBefore(sc,first);
+  const b=mk("text",{id:"xscb",x:"14",y:"22"},"");b.style.fontWeight="700";b.style.fontSize="14px";b.style.fill="var(--med)";svg.appendChild(b);
+}
+function isOut(n){const a=lapsBy[n],last=a&&a.length?a[a.length-1].lap_number:0;return !!trk&&last<trk.lap}
+function scFor(lap){
+  const k=$("session").value;
+  if(scKey!==k){scKey=k;scList=laps.length?scPeriods(Math.max(...laps.map(l=>l.lap_number))):[]}
+  return scList.find(p=>lap>=p.from&&lap<=p.to)||null;
+}
+function replayOrderCodes(){
+  if(!trk)return[];const t=trk.t0+cur;
+  return orderG.slice().sort((a,b)=>(near(posBy[a],t,Infinity)?.p??99)-(near(posBy[b],t,Infinity)?.p??99)).filter(n=>!isOut(n)).map(n=>drivers[n]?.name_acronym).filter(Boolean);
+}
+function afterDraw(){
+  if(!trk)return;
+  const t=trk.t0+cur;
+  document.querySelectorAll("#ttab tr[data-n]").forEach(tr=>{
+    const cell=[...tr.cells].find(c=>c.colSpan===6);
+    if(cell&&isOut(+tr.dataset.n)){cell.textContent="OUT";cell.style.color="var(--soft)";cell.style.fontWeight="600"}
+  });
+  const per=scFor(trk.lap),b=$("xscb"),m=$("xsc");
+  if(b)b.textContent=per?(per.type==="VSC"?"VIRTUAL SAFETY CAR":"SAFETY CAR"):"";
+  if(m){
+    if(per&&per.type==="SC"&&poly){
+      const lead=orderG.slice().sort((a,c)=>(near(posBy[a],t,Infinity)?.p??99)-(near(posBy[c],t,Infinity)?.p??99)).find(n=>near(trk.loc[n],t));
+      const l=lead!=null?near(trk.loc[lead],t):null;
+      if(l&&(l.x||l.y)){const i=nearestIdx(poly,l.x,l.y),j=aheadIdx(poly,i,Math.min(poly.total*0.1,5000)),[x,y]=proj(poly.pts[j]);m.setAttribute("transform",`translate(${x.toFixed(1)} ${y.toFixed(1)})`);m.style.display="";}
+      else m.style.display="none";
+    }else m.style.display="none";
+  }
+  if(champ1)champ1.update();
+}
+const _bm=buildMap;buildMap=function(ref){_bm(ref);try{afterMap(ref)}catch(e){console.warn("map extras",e)}};
+const _dr=draw;draw=function(){_dr();try{afterDraw()}catch(e){console.warn("draw extras",e)}};
+[16,32].forEach(v=>{const o=document.createElement("option");o.value=String(v);o.textContent=v+"x";$("tspd").appendChild(o)});
+
+/* ---------- 2. Live championship overlay ---------- */
+const PTS=[25,18,15,12,10,8,6,4,2,1],champCache={};
+async function roundInfo(){
+  const m=MEET.find(x=>x.meeting_key==$("meeting").value);if(!m)return null;
+  const yr=$("year").value;
+  JC.rounds=JC.rounds||{};
+  if(!JC.rounds[yr])JC.rounds[yr]=(await jget(`${yr}/races.json?limit=100`)).RaceTable.Races;
+  const a=String(m.date_start).slice(0,10),b=String(m.date_end).slice(0,10);
+  return JC.rounds[yr].find(r=>r.date>=a&&r.date<=b)||null;
+}
+async function standingsBefore(kind){
+  const info=await roundInfo();if(!info)return null;
+  const yr=$("year").value,r=+info.round,key=`${yr}:${r}:${kind}`;
+  if(champCache[key])return champCache[key];
+  let list=[];
+  if(r>1){const d=await jget(`${yr}/${r-1}/${kind==="teams"?"constructorStandings":"driverStandings"}.json`),l=d.StandingsTable.StandingsLists[0];list=l?(kind==="teams"?l.ConstructorStandings:l.DriverStandings):[]}
+  return champCache[key]={round:r,name:info.raceName,list};
+}
+function makeChamp(sec,getOrder){
+  const box=document.createElement("div");box.className="xbtns";
+  box.innerHTML='<button type="button" data-k="drivers">Driver points</button><button type="button" data-k="teams">Team points</button>';
+  const panel=document.createElement("div");panel.className="xchamp";panel.hidden=true;
+  sec.appendChild(box);sec.appendChild(panel);
+  const S={kind:null,data:null,sig:"",key:null};
+  async function open(kind){
+    if(S.kind===kind){S.kind=null;panel.hidden=true;return}
+    S.kind=kind;S.sig="";S.data=null;panel.hidden=false;
+    if(!isRaceSession()){panel.innerHTML="<div class=sub>The points projection is for race sessions.</div>";return}
+    panel.innerHTML="<div class=sub>Loading the standings before this race…</div>";
+    try{S.data=await standingsBefore(kind);S.key=$("session").value}
+    catch(e){panel.innerHTML=`<div class=sub>Couldn't load standings (${esc(e.message)}).</div>`;return}
+    render();
+  }
+  function render(){
+    if(S.kind==null||panel.hidden||!S.data||!isRaceSession())return;
+    const order=getOrder();if(!order.length)return;
+    const sig=S.kind+order.join(",");if(sig===S.sig)return;S.sig=sig;
+    const teams=S.kind==="teams",rows={},byCode={};
+    S.data.list.forEach(e=>{
+      if(teams)rows[nrm(e.Constructor.name)]={name:e.Constructor.name,base:+e.points,pos:+e.position,gain:0};
+      else rows[e.Driver.code||e.Driver.driverId]={name:e.Driver.code||e.Driver.familyName,base:+e.points,pos:+e.position,gain:0,team:e.Constructors&&e.Constructors[0]?e.Constructors[0].name:""};
+    });
+    const teamOf=c=>{const d=Object.values(drivers).find(x=>x.name_acronym===c);return d?d.team_name:""};
+    order.forEach((c,i)=>{
+      const pts=PTS[i]||0;
+      if(teams){
+        const tn=nrm(teamOf(c));let key=Object.keys(rows).find(k=>k===tn||k.includes(tn)||tn.includes(k));
+        if(!key){key=tn;rows[key]={name:teamOf(c)||c,base:0,pos:99,gain:0}}
+        rows[key].gain+=pts;
+      }else{
+        if(!rows[c])rows[c]={name:c,base:0,pos:99,gain:0};
+        rows[c].gain+=pts;
+      }
+    });
+    const list=Object.values(rows).map(r=>({...r,total:r.base+r.gain})).sort((a,b)=>b.total-a.total||a.pos-b.pos);
+    list.forEach((r,i)=>{r.now=i+1;r.moved=r.pos<99?r.pos-r.now:0});
+    panel.innerHTML=`<div class="sub" style="margin-bottom:4px">${teams?"Constructors":"Drivers"}, if the race ended now (after round ${S.data.round-1}, before ${esc(S.data.name||"this race")})</div><table><tr><th>#</th><th>${teams?"Team":"Driver"}</th><th class=r>Before</th><th class=r>Race</th><th class=r>Total</th><th class=r>Moved</th></tr>`+
+      list.slice(0,12).map(r=>`<tr><td>${r.now}</td><td>${esc(r.name)}</td><td class=r>${r.base}</td><td class=r>${r.gain?"+"+r.gain:"–"}</td><td class=r><b>${r.total}</b></td><td class=r style="color:${r.moved>0?"var(--inter)":r.moved<0?"var(--soft)":"var(--mute)"}">${r.moved>0?"▲"+r.moved:r.moved<0?"▼"+-r.moved:"–"}</td></tr>`).join("")+"</table>";
+  }
+  box.onclick=e=>{const b=e.target.closest("button");if(b)open(b.dataset.k)};
+  return{update:render,reset(){S.kind=null;S.data=null;S.sig="";panel.hidden=true}};
+}
+const champ1=makeChamp(document.querySelector('main>section[data-t="replay"]'),replayOrderCodes);
+
+/* ---------- 3. Tyre model: observed wear blended with a typical rate ---------- */
+function tmPrior(c){const k={SOFT:"xtmS",MEDIUM:"xtmM",HARD:"xtmH"}[String(c).toUpperCase()]||"xtmM";return Math.max(0,+$(k).value||0)}
+function tmFit(pts){
+  const k=pts.length;if(k<4)return null;
+  const mx=avg(pts.map(p=>p.x)),my=avg(pts.map(p=>p.y));let sxx=0,sxy=0;
+  pts.forEach(p=>{sxx+=(p.x-mx)**2;sxy+=(p.x-mx)*(p.y-my)});
+  if(sxx<=0)return null;
+  const b=sxy/sxx,a=my-b*mx;let rss=0;pts.forEach(p=>{rss+=(p.y-(a+b*p.x))**2});
+  return{b,a,mx,my,k,se:Math.max(Math.sqrt(Math.max(rss/(k-2),1e-6)/sxx),0.005)};
+}
+function tmBlend(f,prior,sd0){
+  const w0=1/(sd0*sd0),w1=1/(f.se*f.se),mean=(prior*w0+f.b*w1)/(w0+w1),sd=1/Math.sqrt(w0+w1);
+  return{mean:Math.max(0,mean),lo:Math.max(0,mean-1.645*sd),hi:Math.max(0,mean+1.645*sd)};
+}
+let tmKey=null;
+function renderTyreModel(){
+  if(!D.done)return;
+  const rows=ofLaps()||[],k=$("session").value;
+  if(tmKey!==k){
+    tmKey=k;const order=orderG.length?orderG:[...new Set(rows.map(r=>r.n))];
+    $("xtmDrv").innerHTML=order.map(n=>`<option value="${n}">${esc(drivers[n]?.full_name||code(n))}</option>`).join("");
+  }
+  const sd0=Math.max(0.005,+$("xtmSd").value||0.05),P=+($("labloss")?$("labloss").value:22)||22;
+  const life=m=>Math.min(60,Math.sqrt(2*P/Math.max(m,0.005)));
+  const sel=+$("xtmDrv").value,out=[];
+  const order=orderG.length?orderG:[...new Set(rows.map(r=>r.n))];
+  order.forEach(n=>{
+    const mine=rows.filter(r=>r.n===n&&r.stint!=null&&r.age!=null);
+    [...new Set(mine.map(r=>r.stint))].sort((a,b)=>a-b).forEach(s=>{
+      const sr=mine.filter(r=>r.stint===s),clean=sr.filter(r=>r.acc).map(r=>({x:r.age,y:r.t})),c=sr[0].c,f=tmFit(clean),pr=tmPrior(c);
+      out.push({n,s,c,k:clean.length,f,pr,bl:f?tmBlend(f,pr,sd0):null});
+    });
+  });
+  if(!out.length){$("xtmTab").innerHTML="<tr><td>No tyre and lap data for this session.</td></tr>";$("xtmChart").innerHTML="";return}
+  const nm=v=>v.toFixed(3);
+  $("xtmTab").innerHTML="<tr><th>Driver</th><th>Stint</th><th>Tyre</th><th class=r>Clean laps</th><th class=r>Observed s/lap</th><th class=r>Typical</th><th class=r>Blended s/lap</th><th class=r>Likely range</th><th class=r>Stint life, laps</th></tr>"+out.map(r=>{
+    const cell=r.bl?`<td class=r><b>${nm(r.bl.mean)}</b></td><td class=r>${nm(r.bl.lo)} to ${nm(r.bl.hi)}</td><td class=r>${Math.round(life(r.bl.mean))} <small>(${Math.round(life(r.bl.hi))} to ${Math.round(life(r.bl.lo))})</small></td>`:`<td class=r colspan=3 style="color:var(--mute)">needs 4 clean laps</td>`;
+    return `<tr class="${r.n===sel?"selrow":""}" data-n="${r.n}"><td><i class=team style="background:${col(r.n)}"></i>${esc(code(r.n))}</td><td>${r.s}</td><td><span class=dot style="background:${TY[r.c]||"var(--mute)"}"></span>${esc(String(r.c||"?").toLowerCase())}</td><td class=r>${r.k}</td><td class=r>${r.f?(r.f.b>0?"+":"")+nm(r.f.b)+" ± "+nm(r.f.se):"–"}</td><td class=r>${nm(r.pr)}</td>${cell}</tr>`}).join("")+
+    `<tr><td colspan=9 class=sub style="white-space:normal">Blended wear weighs what the stint showed against the typical rate you set above, so short or noisy stints are pulled towards the typical value. The typical rates are starting assumptions, not measured values. Fuel burn makes lap times fall during a stint, which hides some wear. Stint life is the square root of (2 x pit loss / wear), using the pit loss from the Strategy lab tab (${P} s).</td></tr>`;
+  // chart for the chosen driver
+  const mine=out.filter(r=>r.n===sel&&r.f),svg=$("xtmChart");
+  const pts=rows.filter(r=>r.n===sel&&r.acc&&r.age!=null);
+  if(!pts.length){svg.innerHTML='<text x="20" y="40">No clean laps for this driver.</text>';$("xtmNote").textContent="";return}
+  const W=700,H=380,L0=58,R0=14,T0=14,B0=30,xs=pts.map(p=>p.age),ys=pts.map(p=>p.t),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),med=[...ys].sort((a,b)=>a-b)[ys.length>>1],y1=Math.min(Math.max(...ys),med*1.08);
+  const X=v=>L0+(v-x0)/Math.max(1,x1-x0)*(W-L0-R0),Y=v=>T0+(Math.min(v,y1)-y0)/Math.max(0.001,y1-y0)*(H-T0-B0);
+  let g="";
+  for(let i=0;i<=4;i++){const v=y0+(y1-y0)*i/4;g+=`<line x1="${L0}" x2="${W-R0}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L0-6}" y="${Y(v)+4}" text-anchor="end">${fmtLap(v)}</text>`}
+  for(let v=x0;v<=x1;v+=Math.max(1,Math.round((x1-x0)/8)))g+=`<text x="${X(v)}" y="${H-10}" text-anchor="middle">${v}</text>`;
+  g+=`<text x="${W-R0}" y="${H-10}" text-anchor="end">Tyre age (laps)</text>`;
+  pts.forEach(p=>{g+=`<circle cx="${X(p.age).toFixed(1)}" cy="${Y(p.t).toFixed(1)}" r="3.5" fill="${TY[p.c]||"var(--mute)"}" stroke="var(--bg)"><title>Lap ${p.lap}, ${fmtLap(p.t)}</title></circle>`});
+  mine.forEach(r=>{
+    const xa=Math.min(...pts.filter(p=>p.stint===r.s).map(p=>p.age)),xb=Math.max(...pts.filter(p=>p.stint===r.s).map(p=>p.age));
+    const line=(slope,dash,w,op)=>`<line x1="${X(xa)}" y1="${Y(r.f.my+slope*(xa-r.f.mx))}" x2="${X(xb)}" y2="${Y(r.f.my+slope*(xb-r.f.mx))}" stroke="${TY[r.c]||"var(--text)"}" stroke-width="${w}" opacity="${op}"${dash?' stroke-dasharray="6 4"':""}/>`;
+    g+=line(r.f.b,false,1.5,.6)+line(r.bl.mean,true,2.5,1);
+  });
+  svg.innerHTML=g;
+  $("xtmNote").textContent="Solid thin line: what this stint showed. Dashed line: the blended wear rate. Both run through the stint's average lap.";
+}
+["xtmDrv","xtmS","xtmM","xtmH","xtmSd"].forEach(i=>$(i).addEventListener("input",renderTyreModel));
+$("xtmDrv").addEventListener("change",renderTyreModel);
+
+/* ---------- keyboard: speed and DRS in Replay ---------- */
+document.addEventListener("keydown",e=>{
+  if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement?.tagName))return;
+  if(activeTab==="replay"){
+    if(e.key==="ArrowUp"||e.key==="ArrowDown"){const s=$("tspd"),i=s.selectedIndex+(e.key==="ArrowUp"?1:-1);if(i>=0&&i<s.options.length)s.selectedIndex=i;e.preventDefault()}
+    else if(e.key==="d"||e.key==="D"){drsOn=!drsOn;const g=$("xdrs");if(g)g.style.display=drsOn?"":"none"}
+  }
+});
+
+/* ---------- tab wiring ---------- */
+document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.t==="tyremodel")renderTyreModel()}));
+setInterval(()=>{if(activeTab==="tyremodel"&&D.done&&tmKey!==$("session").value)renderTyreModel()},1000);
+
+/* ---------- F1TV sign-in status in the FastF1 box ---------- */
+ffCheck=async function(){
+  const dot=$("ffdot");
+  try{
+    const j=await (await fetch(ffBase()+"/api/health")).json(),a=j.auth;
+    if(a&&a.required&&a.signed_in===false&&a.known!==false){dot.className="warn";dot.title="FastF1 "+j.fastf1+" is running but not signed in to F1TV. "+a.detail}
+    else{dot.className="on";dot.title="FastF1 "+j.fastf1+" connected"+(a&&a.required?" and signed in to F1TV":"")}
+  }catch(e){dot.className="off";dot.title="FastF1 server not reachable. Run: python fastf1_server.py"}
+};
+ffCheck();
+})();
+</script>
+
+<script>
+/* ===== Lap model: a regression fitted to this session's clean laps, plus a pit strategy simulator =====
+   lap time = driver pace + compound + (wear per lap of tyre age, per compound) + fuel effect (per lap number)
+              + track temperature effect.  Ordinary least squares, fitted in the browser. */
+(function(){
+const DRY=["SOFT","MEDIUM","HARD"],avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const fmtRace=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h+":"+String(m).padStart(2,"0")+":"+x.toFixed(1).padStart(4,"0")};
+const sgn=(v,d=3)=>{const r=+v.toFixed(d);return (r>0?"+":"")+(r===0?0:r).toFixed(d)};
+
+/* --- small linear algebra --- */
+function invert(M){
+  const n=M.length,A=M.map((r,i)=>[...r,...Array.from({length:n},(_,j)=>+(i===j))]);
+  for(let c=0;c<n;c++){
+    let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;
+    if(Math.abs(A[p][c])<1e-12)return null;
+    [A[c],A[p]]=[A[p],A[c]];const d=A[c][c];for(let j=0;j<2*n;j++)A[c][j]/=d;
+    for(let r=0;r<n;r++)if(r!==c){const f=A[r][c];if(f)for(let j=0;j<2*n;j++)A[r][j]-=f*A[c][j]}
+  }
+  return A.map(r=>r.slice(n));
+}
+function ols(X,y,ridge=1e-6){
+  const n=X.length,p=X[0].length,A=Array.from({length:p},()=>new Array(p).fill(0)),b=new Array(p).fill(0);
+  for(let i=0;i<n;i++){const r=X[i];for(let a=0;a<p;a++){b[a]+=r[a]*y[i];for(let c=a;c<p;c++)A[a][c]+=r[a]*r[c]}}
+  for(let a=0;a<p;a++){for(let c=0;c<a;c++)A[a][c]=A[c][a];if(a)A[a][a]+=ridge}
+  const inv=invert(A);if(!inv)return null;
+  const beta=inv.map(row=>row.reduce((s,v,j)=>s+v*b[j],0));
+  let rss=0;for(let i=0;i<n;i++){let f=0;for(let a=0;a<p;a++)f+=X[i][a]*beta[a];rss+=(y[i]-f)**2}
+  return{beta,inv,rss,n,p};
+}
+
+/* --- data: clean dry laps with tyre, age and track temperature --- */
+function dataset(){
+  const rows=ofLaps();if(!rows)return[];
+  const dateOf={};laps.forEach(l=>{if(l.date_start)dateOf[l.driver_number+":"+l.lap_number]=Date.parse(l.date_start)});
+  const wx=(D.wx||[]).filter(w=>w.track_temperature!=null&&w.date).map(w=>({t:Date.parse(w.date),v:w.track_temperature})).sort((a,b)=>a.t-b.t);
+  const temp=ts=>{if(!wx.length||ts==null)return null;let lo=0,hi=wx.length-1;while(lo<hi){const m=(lo+hi+1)>>1;wx[m].t<=ts?lo=m:hi=m-1}return wx[lo].v};
+  return rows.filter(r=>r.acc&&r.age!=null&&DRY.includes(String(r.c).toUpperCase())).map(r=>({n:r.n,lap:r.lap,t:r.t,c:String(r.c).toUpperCase(),age:r.age,temp:temp(dateOf[r.n+":"+r.lap])}));
+}
+function spec(rows){
+  const cnt=k=>rows.reduce((m,r)=>(m[r[k]]=(m[r[k]]||0)+1,m),{});
+  const cc=cnt("c"),cs=DRY.filter(c=>(cc[c]||0)>=12&&new Set(rows.filter(r=>r.c===c).map(r=>r.age)).size>2);
+  const dc=cnt("n"),drv=Object.keys(dc).map(Number).filter(n=>dc[n]>=8).sort((a,b)=>dc[b]-dc[a]);
+  const tv=rows.map(r=>r.temp).filter(v=>v!=null),useTemp=tv.length===rows.length&&rows.length>0&&Math.max(...tv)-Math.min(...tv)>1;
+  const ref=cs.includes("MEDIUM")?"MEDIUM":cs.slice().sort((a,b)=>cc[b]-cc[a])[0];
+  return{cs,drv,useTemp,tmean:useTemp?avg(tv):0,ref,refDrv:drv[0]};
+}
+function vec(r,sp){
+  const v=[1,r.lap];
+  if(sp.useTemp)v.push(r.temp-sp.tmean);
+  sp.cs.forEach(c=>{if(c!==sp.ref)v.push(+(r.c===c))});
+  sp.cs.forEach(c=>v.push(r.c===c?r.age:0));
+  sp.drv.forEach(n=>{if(n!==sp.refDrv)v.push(+(r.n===n))});
+  return v;
+}
+function fit(rows){
+  const sp=spec(rows);if(sp.cs.length<1||sp.drv.length<2)return null;
+  const use=rows.filter(r=>sp.cs.includes(r.c)&&sp.drv.includes(r.n));
+  if(use.length<60)return null;
+  const f=ols(use.map(r=>vec(r,sp)),use.map(r=>r.t));if(!f)return null;
+  return{...f,sp,use,sigma2:f.rss/Math.max(1,f.n-f.p)};
+}
+const predictRow=(m,r)=>vec(r,m.sp).reduce((s,x,i)=>s+x*m.beta[i],0);
+function coefs(m){
+  const sp=m.sp,names=["intercept","lap"];if(sp.useTemp)names.push("temp");
+  sp.cs.forEach(c=>{if(c!==sp.ref)names.push("c:"+c)});sp.cs.forEach(c=>names.push("age:"+c));sp.drv.forEach(n=>{if(n!==sp.refDrv)names.push("d:"+n)});
+  const out={};names.forEach((k,i)=>out[k]={b:m.beta[i],se:Math.sqrt(Math.max(0,m.sigma2*m.inv[i][i]))});return out;
+}
+
+/* --- validation: train on the first 70% of laps, test on the rest --- */
+function validate(rows){
+  const maxLap=Math.max(...rows.map(r=>r.lap)),cut=Math.round(maxLap*0.7);
+  const tr=rows.filter(r=>r.lap<=cut),te0=rows.filter(r=>r.lap>cut),m=fit(tr);
+  if(!m)return null;
+  const te=te0.filter(r=>m.sp.cs.includes(r.c)&&m.sp.drv.includes(r.n));
+  if(te.length<30)return null;
+  const mae=a=>avg(a.map(Math.abs)),pred=te.map(r=>predictRow(m,r)),err=te.map((r,i)=>r.t-pred[i]);
+  const dm={};tr.forEach(r=>(dm[r.n]=dm[r.n]||[]).push(r.t));Object.keys(dm).forEach(k=>dm[k]=avg(dm[k]));
+  const base=te.map(r=>r.t-dm[r.n]);
+  return{n:te.length,cut,maeModel:mae(err),maeBase:mae(base.filter(v=>!isNaN(v)))};
+}
+
+/* --- race time for a plan: stints are [compound, first lap, laps, starting tyre age] --- */
+function planTime(m,C,drv,temp,P,plan){
+  const bl=C.lap.b,off=drv===m.sp.refDrv?0:(C["d:"+drv]?C["d:"+drv].b:0);let t=P*(plan.length-1);
+  plan.forEach(([c,a,k,age0])=>{
+    const K=C.intercept.b+(c===m.sp.ref?0:C["c:"+c].b)+off+(m.sp.useTemp?C.temp.b*(temp-m.sp.tmean):0),B=C["age:"+c].b;
+    t+=k*K+bl*k*a+B*(k*age0+k*(k-1)/2)+bl*k*(k-1)/2;
+  });
+  return t;
+}
+function lapTimes(m,C,drv,temp,P,plan){
+  const bl=C.lap.b,off=drv===m.sp.refDrv?0:(C["d:"+drv]?C["d:"+drv].b:0),out=[];
+  plan.forEach(([c,a,k,age0],si)=>{
+    const K=C.intercept.b+(c===m.sp.ref?0:C["c:"+c].b)+off+(m.sp.useTemp?C.temp.b*(temp-m.sp.tmean):0),B=C["age:"+c].b;
+    for(let i=0;i<k;i++)out.push(K+B*(age0+i)+bl*(a+i)+(i===k-1&&si<plan.length-1?P:0));
+  });
+  return out;
+}
+const label=c=>c[0]+c.slice(1).toLowerCase();
+const planText=plan=>plan.map(([c,a,k])=>`${label(c)} laps ${a}-${a+k-1}`).join(", ");
+
+let MODEL=null,VAL=null,KEY=null,RES=null;
+function render(){
+  if(!D.done)return;
+  const rows=dataset(),key=$("session").value;
+  if(KEY!==key){
+    KEY=key;MODEL=fit(rows);VAL=MODEL?validate(rows):null;RES=null;
+    const order=(orderG.length?orderG:[]).filter(n=>MODEL&&MODEL.sp.drv.includes(n));
+    $("xlmDrv").innerHTML=order.map(n=>`<option value="${n}">${esc(drivers[n]?.full_name||code(n))}</option>`).join("");
+    const pl=$("labloss");$("xlmP").value=pl?pl.value:22;
+  }
+  drawFit();drawSim();
+}
+function drawFit(){
+  const box=$("xlmFit");
+  if(!MODEL){box.innerHTML='<p class="sub">Not enough clean dry-tyre laps to fit a model for this session. It needs at least 60 clean laps, 2 drivers, and a compound with 12 or more clean laps. Pick a race with normal dry running.</p>';return}
+  const m=MODEL,C=coefs(m),sp=m.sp,N=m.n,ss=m.use.reduce((s,r)=>s+(r.t-avg(m.use.map(x=>x.t)))**2,0),r2=1-m.rss/ss,sd=Math.sqrt(m.sigma2);
+  const row=(k,v,se,u,note)=>`<tr><td>${k}</td><td class=r><b>${sgn(v)}</b> ± ${se.toFixed(3)}</td><td>${u}</td><td class=sub style="white-space:normal">${note||""}</td></tr>`;
+  let h=`<table><tr><th>Effect</th><th class=r>Estimate</th><th>Unit</th><th>Meaning</th></tr>`;
+  h+=row("Fuel burn",C.lap.b,C.lap.se,"s per lap number",C.lap.b<0?"Cars get faster as the fuel load drops.":"No clear fuel effect in this session.");
+  if(sp.useTemp)h+=row("Track temperature",C.temp.b,C.temp.se,"s per °C","Hotter track, slower laps if positive.");
+  sp.cs.forEach(c=>{h+=row("Tyre wear, "+label(c),C["age:"+c].b,C["age:"+c].se,"s per lap of age","Time lost for each extra lap on the tyre, separate from fuel.")});
+  sp.cs.filter(c=>c!==sp.ref).forEach(c=>{h+=row(label(c)+" vs "+label(sp.ref),C["c:"+c].b,C["c:"+c].se,"s at tyre age 0","Pace difference on fresh tyres.")});
+  h+="</table>";
+  h+=`<table style="margin-top:12px"><tr><th>Model quality</th><th class=r>Value</th></tr><tr><td>Laps used</td><td class=r>${N}</td></tr><tr><td>Drivers</td><td class=r>${sp.drv.length}</td></tr><tr><td>Fit (R²)</td><td class=r>${r2.toFixed(3)}</td></tr><tr><td>Typical error on a lap</td><td class=r>${sd.toFixed(2)} s</td></tr>`;
+  h+=VAL?`<tr><td>Held-back test: laps ${VAL.cut+1} onwards (${VAL.n} laps)</td><td class=r>${VAL.maeModel.toFixed(2)} s average miss</td></tr><tr><td>Same test, driver average only</td><td class=r>${VAL.maeBase.toFixed(2)} s average miss</td></tr>`:`<tr><td>Held-back test</td><td class=r>not enough laps</td></tr>`;
+  h+="</table>";
+  const offs=sp.drv.map(n=>({n,b:n===sp.refDrv?0:C["d:"+n].b})).sort((a,b)=>a.b-b.b);
+  h+=`<table style="margin-top:12px"><tr><th>Driver</th><th class=r>Pace vs ${esc(code(sp.refDrv))}</th></tr>`+offs.map(o=>`<tr><td><i class=team style="background:${col(o.n)}"></i>${esc(code(o.n))}</td><td class=r>${sgn(o.b,2)} s per lap</td></tr>`).join("")+`</table>`;
+  h+=`<div class="sub" style="margin-top:8px;white-space:normal">An ordinary least squares regression fitted to this session's clean laps on soft, medium and hard tyres. Driver pace takes out car and driver speed, so the other effects show what tyres, fuel and temperature do. It assumes wear is a straight line and ignores traffic and safety cars. Track temperature drifts with the race clock, so its effect is hard to separate from fuel burn, and the estimate can be shaky.</div>`;
+  box.innerHTML=h;
+}
+function drawSim(){
+  const tab=$("xlmTab"),svg=$("xlmChart"),note=$("xlmNote");
+  if(!MODEL){tab.innerHTML="";svg.innerHTML="";note.textContent="";return}
+  const m=MODEL,C=coefs(m),sp=m.sp,drv=+$("xlmDrv").value,P=Math.max(5,+$("xlmP").value||22),N=Math.max(...laps.map(l=>l.lap_number));
+  if(!drv){tab.innerHTML="<tr><td>Pick a driver.</td></tr>";return}
+  if(sp.cs.length<2){tab.innerHTML="<tr><td>The simulator needs two dry compounds with enough clean laps. This session has "+sp.cs.length+".</td></tr>";svg.innerHTML="";return}
+  const temps=m.use.map(r=>r.temp).filter(v=>v!=null),T=sp.useTemp?temps.slice().sort((a,b)=>a-b)[temps.length>>1]:0;
+  const maxAge={};sp.cs.forEach(c=>maxAge[c]=Math.max(...m.use.filter(r=>r.c===c).map(r=>r.age)));
+  const MIN=6,cs=sp.cs,plans=[];
+  for(const a of cs)for(const b of cs){if(a===b)continue;for(let s=MIN;s<=N-MIN;s++)plans.push([[a,1,s,0],[b,s+1,N-s,0]])}
+  for(const a of cs)for(const b of cs)for(const c of cs){if(a===b&&b===c)continue;for(let s1=MIN;s1<=N-2*MIN;s1+=2)for(let s2=s1+MIN;s2<=N-MIN;s2+=2)plans.push([[a,1,s1,0],[b,s1+1,s2-s1,0],[c,s2+1,N-s2,0]])}
+  const scored=plans.map(p=>({p,t:planTime(m,C,drv,T,P,p)})).sort((a,b)=>a.t-b.t);
+  const best1=scored.find(x=>x.p.length===2),best2=scored.find(x=>x.p.length===3);
+  const alt1=scored.filter(x=>x.p.length===2&&x.p[0][0]+x.p[1][0]!==best1.p[0][0]+best1.p[1][0])[0];
+  const run=(D.stints||[]).filter(s=>s.driver_number===drv).sort((a,b)=>a.stint_number-b.stint_number).map(s=>[String(s.compound).toUpperCase(),s.lap_start,(s.lap_end==null?N:s.lap_end)-s.lap_start+1,s.tyre_age_at_start||0]);
+  const runOk=run.length&&run.every(s=>cs.includes(s[0])&&s[2]>0);
+  const best=scored[0].t,over=p=>p.filter(([c,a,k,g])=>k+g>maxAge[c]+2).map(([c])=>label(c));
+  const lines=[];
+  if(runOk)lines.push(["Strategy actually run",run,planTime(m,C,drv,T,P,run)]);
+  lines.push(["Best one-stop",best1.p,best1.t]);
+  if(alt1)lines.push(["Next best one-stop, other tyres",alt1.p,alt1.t]);
+  lines.push(["Best two-stop",best2.p,best2.t]);
+  tab.innerHTML="<tr><th>Strategy</th><th class=r>Stops</th><th>Plan</th><th class=r>Predicted race time</th><th class=r>vs best</th></tr>"+lines.map(([nm,p,t])=>{const o=over(p);return `<tr><td>${nm}</td><td class=r>${p.length-1}</td><td style="white-space:normal">${esc(planText(p))}${o.length?` <small style="color:var(--med)">(longer than the ${esc(o.join(", ").toLowerCase())} stints seen in this race)</small>`:""}</td><td class=r>${fmtRace(t)}</td><td class=r>${p===scored[0].p?"best":"+"+(t-best).toFixed(1)+" s"}</td></tr>`}).join("");
+  // check against the real result
+  const res=(D.res||[]).find(r=>r.driver_number===drv),act=res&&typeof res.duration==="number"&&res.number_of_laps===N?res.duration:null;
+  note.textContent=`Pit loss ${P} s, track ${sp.useTemp?T.toFixed(0)+" °C":"temperature not used"}, ${N} laps, fresh tyres at the start of each stint.`+(runOk&&act!=null?` The model puts the run strategy at ${fmtRace(lines[0][2])}; the real race time was ${fmtRace(act)}.`:"");
+  // chart: how the best two-stop compares with the best one-stop, lap by lap
+  const a=lapTimes(m,C,drv,T,P,best1.p),b=lapTimes(m,C,drv,T,P,best2.p),cum=[];let sa=0,sb=0;
+  for(let i=0;i<N;i++){sa+=a[i];sb+=b[i];cum.push(sb-sa)}
+  const W=700,H=220,L0=56,R0=14,T0=14,B0=26,mx=Math.max(1,...cum.map(Math.abs)),X=i=>L0+i/(N-1)*(W-L0-R0),Y=v=>T0+(1-(v+mx)/(2*mx))*(H-T0-B0);
+  let g=`<rect x="${L0}" y="${T0}" width="${W-L0-R0}" height="${Y(0)-T0}" fill="var(--soft)" opacity=".06"/><rect x="${L0}" y="${Y(0)}" width="${W-L0-R0}" height="${H-B0-Y(0)}" fill="var(--inter)" opacity=".06"/>`;
+  [-1,0,1].forEach(f=>{const v=f*mx;g+=`<line x1="${L0}" x2="${W-R0}" y1="${Y(v)}" y2="${Y(v)}" stroke="${f?"var(--line)":"var(--mute)"}"${f?"":' stroke-dasharray="4 4"'}/><text x="${L0-6}" y="${Y(v)+4}" text-anchor="end">${v>0?"+":""}${v.toFixed(0)} s</text>`});
+  for(let l=1;l<=N;l+=Math.max(1,Math.round(N/10)))g+=`<text x="${X(l-1)}" y="${H-8}" text-anchor="middle">${l}</text>`;
+  const stops=(p)=>p.slice(0,-1).map(([c,s,k])=>s+k-1);
+  stops(best1.p).forEach(l=>{g+=`<line x1="${X(l-1)}" x2="${X(l-1)}" y1="${T0}" y2="${H-B0}" stroke="#3b82f6" stroke-dasharray="3 4"/>`});
+  stops(best2.p).forEach(l=>{g+=`<line x1="${X(l-1)}" x2="${X(l-1)}" y1="${T0}" y2="${H-B0}" stroke="#f5c542" stroke-dasharray="3 4"/>`});
+  g+=`<path d="${cum.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join("")}" fill="none" stroke="var(--text)" stroke-width="2.4"/>`;
+  g+=`<text x="${L0+6}" y="${T0+12}" style="font-size:11px">Above zero: the two-stop is behind the one-stop. Dashed lines: stops (blue one-stop, yellow two-stop).</text>`;
+  svg.innerHTML=g;
+}
+["xlmDrv","xlmP"].forEach(i=>$(i).addEventListener("input",()=>{if(MODEL)drawSim()}));
+document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.t==="lapmodel")render()}));
+setInterval(()=>{if(activeTab==="lapmodel"&&D.done&&KEY!==$("session").value)render()},1000);
+window.__lapModel={fit,dataset,validate,coefs};   // for testing
+})();
+</script>
+
 </body>
 </html>
