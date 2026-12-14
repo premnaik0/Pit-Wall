@@ -183,7 +183,6 @@ img.tlogo{background:#fff;padding:2px 4px;width:34px}
 .xbtns button:hover{color:var(--text);border-color:var(--mute)}
 .xchamp{position:absolute;left:12px;top:96px;width:330px;max-height:62%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;box-shadow:0 6px 24px rgba(0,0,0,.45);z-index:5;font-size:13px}
 .xchamp td,.xchamp th{padding:2px 6px}
-#ffdot.warn{background:var(--med)}
 </style>
 </head>
 <body>
@@ -2071,7 +2070,7 @@ $("clearof1").addEventListener("click",()=>openf1DbClear());
 if(HS.t==="features")showTab("features");
 </script>
 <script>
-/* ===== Additions: replay extras, live points, tyre model, F1TV status =====
+/* ===== Additions: replay extras, live points, tyre model =====
    Added as its own block so the rest of the page is untouched. It wraps draw() and buildMap()
    (the one-lap Replay) and adds new tabs at the end of the tab row. */
 (function(){
@@ -2277,16 +2276,6 @@ document.addEventListener("keydown",e=>{
 document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.t==="tyremodel")renderTyreModel()}));
 setInterval(()=>{if(activeTab==="tyremodel"&&D.done&&tmKey!==$("session").value)renderTyreModel()},1000);
 
-/* ---------- F1TV sign-in status in the FastF1 box ---------- */
-ffCheck=async function(){
-  const dot=$("ffdot");
-  try{
-    const j=await (await fetch(ffBase()+"/api/health")).json(),a=j.auth;
-    if(a&&a.required&&a.signed_in===false&&a.known!==false){dot.className="warn";dot.title="FastF1 "+j.fastf1+" is running but not signed in to F1TV. "+a.detail}
-    else{dot.className="on";dot.title="FastF1 "+j.fastf1+" connected"+(a&&a.required?" and signed in to F1TV":"")}
-  }catch(e){dot.className="off";dot.title="FastF1 server not reachable. Run: python fastf1_server.py"}
-};
-ffCheck();
 })();
 </script>
 
